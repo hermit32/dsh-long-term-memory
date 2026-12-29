@@ -794,7 +794,7 @@
   "fileManifest": "REPORTS/FILE_MANIFEST.sha256",
   "fileManifestNote": "FILE_MANIFEST.sha256 includes MANIFEST.json but excludes itself; MANIFEST.json excludes itself and FILE_MANIFEST.sha256 from fileHashes to avoid recursion.",
   "fileCount": 215,
-  "totalBytes": 2800728,
+  "totalBytes": 2800784,
   "fileHashes": {
     ".gitattributes": {
       "bytes": 139,
@@ -841,8 +841,8 @@
       "sha256": "215f93cb8a9b7633fda12026c889f70c28fdd693397f2b856087faff8b538210"
     },
     "README.md": {
-      "bytes": 4822,
-      "sha256": "d2381e1d70a1022008ac9cd4d46dabd253c05e9fd75e240de9a53b4ff91212a9"
+      "bytes": 4873,
+      "sha256": "8388ce63ba52f55fdc6fccf18e25af17adf9e7a54f4e48715ccd71b8fabc167f"
     },
     "REPORTS/FEATURE_CONFIG_MATRIX.md": {
       "bytes": 11926,
@@ -885,8 +885,8 @@
       "sha256": "8902ea29f7a68e433a06993dde7234fc07932543d4d55f8c80278ad6d169d3d1"
     },
     "STATUS.md": {
-      "bytes": 1086,
-      "sha256": "1e55048acd643161ff55b007f55017435f80eab29c4cdeb85b481ca9c85a2be9"
+      "bytes": 1091,
+      "sha256": "01cc13fbddc4f25061b2d79bc0ebcca0796e55e3fd0a6d45611f0dec5bda33ea"
     },
     "THIRD_PARTY_NOTICES.md": {
       "bytes": 3541,
@@ -1657,5 +1657,5 @@
       "sha256": "478a1b71400e610c75d61a9c07e00b47c40c85681edc767504a8ffe3d18da2a7"
     }
   },
-  "generatedAt": "2026-12-29T09:10:53+00:00"
+  "generatedAt": "2026-12-29T09:54:24+00:00"
 }

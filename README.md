@@ -1,8 +1,10 @@
-# Feiyu Memory · 肥鱼记忆系统
+# 糸 · Ito Memory
+
+> 把散落在时间里的记忆，织成一段连续的陪伴。
 
 **DeepSeek Harness 的跨会话记忆插件**　·　v2.4.0　·　Windows x64　·　MIT
 
-上周定下的方案，今天换了会话还能接着做。肥鱼把对话中的事实、偏好和共同经历分层保存。新会话先读摘要和索引，聊到具体细节时，再从本地记忆库找回相关原文。
+上周定下的方案，今天换了会话还能接着做。糸把对话中的事实、偏好和共同经历分层保存。新会话先读摘要和索引，聊到具体细节时，再从本地记忆库找回相关原文。
 
 [完整安装](INSTALL.md) · [让 DSH 安装](INSTALL_FOR_DSH.md) · [恢复旧记忆](DISASTER_RECOVERY.md) · [配置手册](docs/configuration.md) · [版本变化](CHANGELOG.md)
 
@@ -10,7 +12,7 @@
 
 已安装 DSH、Node.js 22 或更高版本和 pnpm 12.x 的 Windows 用户，可以直接把下面这段发给 DSH。
 
-> 请按照 https://github.com/hermit32/dsh-long-term-memory 里的 INSTALL_FOR_DSH.md 完整安装 Feiyu Memory。先确认目标工作区和 profile，保留已有记忆路径与自定义设置。安装本地向量组件并运行自检。遇到路径冲突先停下来问我，不执行历史重建或迁移。
+> 请按照 https://github.com/hermit32/dsh-long-term-memory 里的 INSTALL_FOR_DSH.md 完整安装糸 · Ito Memory。先确认目标工作区和 profile，保留已有记忆路径与自定义设置。安装本地向量组件并运行自检。遇到路径冲突先停下来问我，不执行历史重建或迁移。
 
 **换电脑或恢复旧数据时，先读[灾难恢复指南](DISASTER_RECOVERY.md)。** 仓库提供插件和安装工具。要找回自己的记忆，还需要独立保存的记忆目录和配置备份。
 
