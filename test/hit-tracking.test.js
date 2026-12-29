@@ -25,16 +25,16 @@ test('有效命中：工具检索 + 助手真的引用，才计一次', async (t
   const { agent, events } = fakeAgent({ cwd: workspace, id: 'session-1' });
   liveAgents.push(agent);
 
-  const added = await callTool(tools, 'memory_add', { content: '用户喜欢在深夜整理笔记，默认离线模式。', summary: '偏好', tags: '偏好' }, agent);
+  const added = await callTool(tools, 'memory_add', { content: '用户喜欢在周末整理旧书目录，先看工具清单。', summary: '整理偏好', tags: '整理' }, agent);
   const id = /mem-[0-9a-f]{8}/.exec(added)[0];
 
-  const search = await callTool(tools, 'memory_search', { query: '离线模式' }, agent);
+  const search = await callTool(tools, 'memory_search', { query: '工具清单' }, agent);
   assert.ok(search.includes(id));
 
   events.push({
     seq: 1,
     type: 'assistant/message',
-    data: { turn: 1, message: { content: [{ type: 'text', text: `我记得（${id}）：默认看离线模式。` }] } },
+    data: { turn: 1, message: { content: [{ type: 'text', text: `我记得（${id}）：先看工具清单。` }] } },
   });
   await handlers.get('session/event')({ id: 'session-1', header: { cwd: workspace } }, { type: 'turn/end', data: { turn: 1 } });
 
@@ -51,9 +51,9 @@ test('只搜到但没引用：不算有效命中', async (t) => {
   const { dir, workspace, tools, handlers, liveAgents } = await setupPlugin(t);
   const { agent, events } = fakeAgent({ cwd: workspace, id: 'session-2' });
   liveAgents.push(agent);
-  const added = await callTool(tools, 'memory_add', { content: '用户讨厌被催，任务要一次做完。', summary: '相处方式', tags: '关系' }, agent);
+  const added = await callTool(tools, 'memory_add', { content: '用户不喜欢别人代翻珍贵书页，重要步骤要先问。', summary: '相处方式', tags: '关系' }, agent);
   const id = /mem-[0-9a-f]{8}/.exec(added)[0];
-  await callTool(tools, 'memory_search', { query: '被催' }, agent);
+  await callTool(tools, 'memory_search', { query: '珍贵书页' }, agent);
 
   events.push({ seq: 1, type: 'assistant/message', data: { turn: 1, message: { content: [{ type: 'text', text: '好的。' }] } } });
   await handlers.get('session/event')({ id: 'session-2', header: { cwd: workspace } }, { type: 'turn/end', data: { turn: 1 } });
@@ -65,7 +65,7 @@ test('自动注入与索引文本不产生命中', async (t) => {
   const { dir, workspace, tools, handlers, liveAgents } = await setupPlugin(t);
   const { agent, injected } = fakeAgent({ cwd: workspace, id: 'session-3' });
   liveAgents.push(agent);
-  const added = await callTool(tools, 'memory_add', { content: '用户要求出图保持演示角色人设一致。', summary: '出图人设', tags: '出图' }, agent);
+  const added = await callTool(tools, 'memory_add', { content: '用户要求制作书签时保持同一套秋季植物纹样。', summary: '书签纹样', tags: '手工' }, agent);
   const id = /mem-[0-9a-f]{8}/.exec(added)[0];
   // 触发一次注入：注入消息里包含概述，但没有任何工具检索。
   await handlers.get('session/event')({ id: 'session-3', header: { cwd: workspace } }, { type: 'turn/end', data: { turn: 1 } });
@@ -78,18 +78,18 @@ test('同一会话同一轮重复引用只计一次；跨轮再计', async (t) =
   const { dir, workspace, tools, handlers, liveAgents } = await setupPlugin(t);
   const { agent, events } = fakeAgent({ cwd: workspace, id: 'session-4' });
   liveAgents.push(agent);
-  const added = await callTool(tools, 'memory_add', { content: '用户的边界：不给开单建议。', summary: '边界 开单建议', tags: '边界' }, agent);
+  const added = await callTool(tools, 'memory_add', { content: '用户的边界：不接古籍售卖的建议。', summary: '边界 古籍售卖', tags: '边界' }, agent);
   const id = /mem-[0-9a-f]{8}/.exec(added)[0];
 
-  await callTool(tools, 'memory_search', { query: '开单建议' }, agent);
+  await callTool(tools, 'memory_search', { query: '古籍售卖' }, agent);
   await callTool(tools, 'memory_search', { query: '边界' }, agent);
-  events.push({ seq: 1, type: 'assistant/message', data: { turn: 1, message: { content: [{ type: 'text', text: `${id} ${id} 不给开单建议。` }] } } });
+  events.push({ seq: 1, type: 'assistant/message', data: { turn: 1, message: { content: [{ type: 'text', text: `${id} ${id} 不接古籍售卖。` }] } } });
   await handlers.get('session/event')({ id: 'session-4', header: { cwd: workspace } }, { type: 'turn/end', data: { turn: 1 } });
 
   await waitFor(async () => hitsOf(await usageWal(dir), id).length >= 1);
   assert.equal(hitsOf(await usageWal(dir), id).length, 1);
 
-  await callTool(tools, 'memory_search', { query: '开单' }, agent);
+  await callTool(tools, 'memory_search', { query: '古籍' }, agent);
   events.push({ seq: 2, type: 'assistant/message', data: { turn: 2, message: { content: [{ type: 'text', text: `再次确认 ${id}` }] } } });
   await handlers.get('session/event')({ id: 'session-4', header: { cwd: workspace } }, { type: 'turn/end', data: { turn: 2 } });
   await waitFor(async () => hitsOf(await usageWal(dir), id).length >= 2);
@@ -102,7 +102,7 @@ test('冷库回忆命中也进入统计，且不会把条目搬回短期记忆',
   });
   const { agent, events } = fakeAgent({ cwd: workspace, id: 'session-5' });
   liveAgents.push(agent);
-  await callTool(tools, 'memory_add', { content: '旧经历：对方以前用别的方式记事。', summary: '旧经历', tags: '经历' }, agent);
+  await callTool(tools, 'memory_add', { content: '旧经历：用户以前把书单写在便签上。', summary: '旧经历', tags: '经历' }, agent);
   await callTool(tools, 'memory_add', { content: '新记忆占位内容。', summary: '占位', tags: '占位' }, agent);
 
   const status = JSON.parse(await callTool(tools, 'memory_status', {}, agent));

@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import {
 } from '../lib/dreaming.js';
 import { makeTempDir, fixedNow, sequenceIds } from './helpers.js';
 
-const WORKSPACE = 'C:\\demo\\workspace';
+const WORKSPACE = 'C:\\memory-workspace';
 
 async function setup(t, plan = null, options = {}) {
   const dir = await makeTempDir(t);
@@ -24,10 +24,10 @@ async function setup(t, plan = null, options = {}) {
   await core.init();
   const seeds = [];
   for (const [index, text] of (options.seeds ?? [
-    ['用户喜欢在深夜整理笔记，默认离线模式。', '偏好'],
-    ['用户讨厌被催，任务要一次做完。', '相处方式'],
-    ['用户要求出图时保持演示角色人设一致。', '出图'],
-    ['用户明确说过不给开单建议。', '边界'],
+    ['用户喜欢在周末整理旧书目录，先看工具清单。', '整理偏好'],
+    ['用户不喜欢别人代翻珍贵书页，重要步骤要先问。', '相处方式'],
+    ['用户要求制作书签时保持同一套秋季植物纹样。', '手工'],
+    ['用户明确说过不接古籍售卖的建议。', '边界'],
   ]).entries()) {
     const entry = await store.add({ content: String(text[0] ?? text), summary: String(text[1] ?? `记忆 ${index}`), tags: ['测试'], importance: 2 });
     seeds.push(entry);
@@ -80,7 +80,7 @@ test('applyDreamOps：新增/更新/删除，来源与固定条目的保护', ()
   const parsed = {
     core: [
       { op: 'remove', id: 'fc-00000001', reason: '想删掉固定的' },
-      { op: 'add', title: '新的重点', body: '对方最近在重建记忆系统。', sources: ['mem-00000001', 'mem-00000002'], reason: '高频' },
+      { op: 'add', title: '新的重点', body: '用户最近在整理旧书目录。', sources: ['mem-00000001', 'mem-00000002'], reason: '高频' },
       { op: 'update', id: 'fc-00000001', title: '固定条目', body: '改写固定条目', sources: ['mem-00000001'] },
     ],
     promotions: [{ id: 'mem-00000001', why: '重要经历' }],
@@ -120,10 +120,10 @@ test('buildDreamInput：包含长期记忆、核心、候选与遗忘清单，�
   const input = buildDreamInput({
     core: [{ id: 'fc-00000001', title: '重点', body: '正文', sources: ['mem-00000001'], updatedAt: '' }],
     entries: [
-      { id: 'mem-00000001', summary: '偏好', content: '对方喜欢深夜整理笔记', tags: ['偏好'], createdAt: '2026-11-01T00:00:00+08:00' },
-      { id: 'mem-00000002', summary: '相处方式', content: '对方讨厌被催', tags: ['关系'], createdAt: '2026-11-02T00:00:00+08:00' },
+      { id: 'mem-00000001', summary: '整理偏好', content: '用户喜欢周末整理旧书目录', tags: ['偏好'], createdAt: '2026-11-01T00:00:00+08:00' },
+      { id: 'mem-00000002', summary: '相处方式', content: '用户不喜欢别人代翻珍贵书页', tags: ['关系'], createdAt: '2026-11-02T00:00:00+08:00' },
     ],
-    longTermText: '## 对方是谁\n\n用户是一个会自己动手的人。',
+    longTermText: '## 用户是谁\n\n用户习惯先清点再动手。',
     forgotten: [{ text: '不要记住的旧事' }],
     deleted: [{ id: 'mem-00000003' }],
     usage: { 'mem-00000002': { hits: 7, lastHitAt: '2026-11-20T10:00:00.000Z' } },
@@ -143,7 +143,7 @@ test('buildDreamInput：包含长期记忆、核心、候选与遗忘清单，�
 test('Dreaming 运行：生成浮动核心、写快照、记录运行，可回滚', async (t) => {
   const { memoryDir, core, dreaming, calls } = await setup(t, {
     core: [
-      { op: 'add', title: '当前重点', body: '对方正在重建记忆系统，要求先备份再改生产。', sources: ['mem-00000001', 'mem-00000002'], reason: '高频出现' },
+      { op: 'add', title: '当前重点', body: '用户正在整理旧书目录，要求先清点再搬书箱。', sources: ['mem-00000001', 'mem-00000002'], reason: '高频出现' },
     ],
     promotions: [],
   });
@@ -177,9 +177,9 @@ test('Dreaming 运行：生成浮动核心、写快照、记录运行，可回�
 
 test('Dreaming 拒绝重复长期记忆的计划，不落盘', async (t) => {
   const { core, store, dreaming } = await setup(t, {
-    core: [{ op: 'add', title: '长期记忆副本', body: '对方喜欢在深夜整理笔记，默认离线模式。', sources: ['mem-00000001', 'mem-00000002'] }],
+    core: [{ op: 'add', title: '长期记忆副本', body: '用户喜欢在周末整理旧书目录，先看工具清单。', sources: ['mem-00000001', 'mem-00000002'] }],
   });
-  await store.writeSummary('# 我记住的用户\n\n## 对方是谁\n\n对方喜欢在深夜整理笔记，默认离线模式。', { mode: 'auto' });
+  await store.writeSummary('# 我记住的用户\n\n## 用户是谁\n\n用户喜欢在周末整理旧书目录，先看工具清单。', { mode: 'auto' });
   const result = await dreaming.runOnce('test', { force: true });
   assert.equal(result.ok, false);
   assert.equal(result.status, 'rejected');
@@ -363,8 +363,8 @@ test('修复后仍然非法时整次失败，不写核心', async (t) => {
 
 test('仅有长期提名时核心不动、但会触发长期提炼', async (t) => {
   const seeds = [
-    ['用户喜欢在深夜整理笔记，默认离线模式。', '偏好'],
-    ['用户讨厌被催，任务要一次做完。', '相处方式'],
+    ['用户喜欢在周末整理旧书目录，先看工具清单。', '整理偏好'],
+    ['用户不喜欢别人代翻珍贵书页，重要步骤要先问。', '相处方式'],
   ];
   const { store, core, dreaming } = await setup(t, {
     core: [],

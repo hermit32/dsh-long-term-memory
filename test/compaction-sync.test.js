@@ -35,7 +35,7 @@ function makeAgent(workspace) {
   const pending = [];
   const agent = {
     session: { id: 'session-compact', header: { cwd: workspace }, deriveMessages: () => messages },
-    model: { current: () => undefined },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inbox: {
       nextStep: pending,
       replace(id, message) {
@@ -58,7 +58,7 @@ function makeAgent(workspace) {
 
 test('DSH 压缩后下一次 pre-step 重新注入最新完整长期记忆，而非旧快照', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const { ctx, tools, handlers, setLive } = fakeContext();
   await apply(ctx, {
@@ -90,13 +90,18 @@ test('DSH 压缩后下一次 pre-step 重新注入最新完整长期记忆，而
   const decision = { kind: 'enter', messages: [...made.messages] };
   const next = async () => decision;
   const entered = await handlers.get('agent/pre-step')({ agent: made.agent, messages: made.messages, step: 2 }, next);
-  assert.equal(entered.messages.length, 3);
-  const latest = entered.messages[2];
+  // v2.1：除了压缩后重注入的快照，还可能追加一条按相关性召回的“相关记忆”消息。
+  assert.ok(entered.messages.length >= 3);
+  assert.match(entered.messages[0].content[0].text, /压缩前/);
+  assert.match(entered.messages[1].content[0].text, /压缩摘要/);
+  const snapshotIndex = entered.messages.findIndex((message) => message.source?.reason === 'post-compaction');
+  assert.ok(snapshotIndex >= 2, '必须包含压缩后重注入的完整快照');
+  const latest = entered.messages[snapshotIndex];
   assert.equal(latest.source.kind, 'feiyu-memory');
   assert.equal(latest.source.reason, 'post-compaction');
   assert.match(latest.content[0].text, /压缩后新事实/);
   assert.notEqual(latest.content[0].text, oldText);
-  assert.match(entered.messages[0].content[0].text, /压缩前/);
-  assert.match(entered.messages[1].content[0].text, /压缩摘要/);
-  assert.equal(made.pending.length, 0, 'pre-step 已接管并清理 pending，避免下一边界重复');
+  // 压缩后重注入由 pre-step 直接接管；pending 里可能还会出现异步排队的记忆更新，
+  // 但不应出现相关性召回消息（召回只挂在当前请求上）。
+  assert.ok(made.pending.every((message) => message?.source?.kind === 'feiyu-memory'));
 });

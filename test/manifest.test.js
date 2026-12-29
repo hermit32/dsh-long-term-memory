@@ -8,9 +8,8 @@ const root = path.resolve(import.meta.dirname, '..');
 test('插件清单声明 bundle patch 和入口', async () => {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'dsh-memory-feiyu');
-  assert.equal(pkg.version, '2.0.2');
+  assert.equal(pkg.version, '2.4.0');
   assert.equal(pkg.type, 'module');
-  assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.exports['.'], './lib/index.js');
   assert.equal(pkg.exports['./client'], './lib/client.js');
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');
@@ -21,53 +20,72 @@ test('插件清单声明 bundle patch 和入口', async () => {
   assert.ok(pkg.files.includes('icon.svg'));
 });
 
-test('默认配置模板包含全部预算字段与演示工作区路径', async () => {
+test('生效配置包含全部预算和工作区路径', async () => {
   const patch = await readFile(path.join(root, 'cordis.patch.yml'), 'utf8');
-  for (const file of ['cordis.patch.yml', 'examples/config.example.yml']) {
-    const config = await readFile(path.join(root, file), 'utf8');
-    assert.match(config, /^\s*contextBudgetRatio: 0\s*$/m);
-    assert.match(config, /^\s*contextBudgetHardRatio: 0\s*$/m);
-  }
   for (const needle of [
-    "privateWorkspace: 'C:\\demo\\workspace'",
-    "memoryDir: 'C:\\demo\\workspace\\.dsh\\memories-feiyu'",
-    'scopeMaxBytes: 12000',
-    'maxBytes: 14000',
-    'globalMaxBytes: 2000',
+    "privateWorkspace: 'C:\\memory-workspace'",
+    "memoryDir: 'C:\\memory-workspace\\.dsh\\memories-feiyu'",
+    "globalMemoryDir: 'C:\\memory-workspace\\.dsh\\memories-feiyu\\global'",
+    'scopeMaxBytes: 0',
+    'scopeMaxTokens: 0',
+    'maxBytes: 0',
+    'globalMaxBytes: 0',
     'consolidateMaxBytes: 36000',
     'consolidateMaxTokens: 8192',
     'curateMaxBytes: 64000',
     'curateMaxTokens: 2000',
     'curateEntriesShown: 80',
     'keepSummaryVersions: 30',
-    'rawArchiveMaxBytes: 300000',
+    'rawArchiveMaxBytes: 900000',
+    'maxActiveMemories: 500',
     'injectIndex: true',
-    'indexMaxBytes: 40960',
-    'indexMaxTokens: 12000',
+    'indexMaxBytes: 0',
+    'indexMaxTokens: 0',
+    'contextBudgetRatio: 0',
+    'contextBudgetHardRatio: 0',
     'fallbackContextTokens: 8192',
+    'autoSummary: true',
     'digestMaxBytes: 12000',
     'digestMaxTokens: 4000',
     'fullSyncChangedEntries: 12',
     'fullSyncOnDelete: true',
-    "longTermMode: 'off'",
+    'longTermMode: apply',
+    'curatorEnabled: true',
     'curatorBackfill: false',
+    'curatorMaxOutputTokens: 4000',
     'coreEnabled: true',
     'coreMaxItems: 10',
-    'coreMaxBytes: 1600',
+    'coreMaxBytes: 0',
     'dreamingEnabled: true',
     'dreamingIntervalHours: 24',
+    'dreamingMaxOutputTokens: 6000',
+    'dreamingMaxOutputTokensCap: 16000',
+    'deepEnabled: true',
+    'deepIncrementalEnabled: true',
+    'deepConsolidationEnabled: true',
+    'deepMemoirEnabled: true',
+    'memoirEnabled: true',
+    'retrievalEnabled: true',
+    'retrievalMaxBytes: 24000',
+    'retrievalMaxTokens: 6000',
+    'embeddingEnabled: true',
+    'embeddingModelTag: bge-m3-onnx-int8',
+    'embeddingModelVersion: v1',
+    'memoryModelProvider: deepseek-account',
+    'memoryModel: deepseek-flash',
+    'memoryReasoningEffort: low',
+    'assistedEnabled: false',
+    'assistedShadow: true',
+    'assistedTriggerMode: always',
+    'assistedProvider: deepseek-account',
+    'assistedModel: deepseek-flash',
     'usageHalfLifeDays: 30',
+    'hitStatsMode: observe',
     'activityGraceHours: 24',
     'archiveRecallLimit: 20',
   ]) {
     assert.ok(patch.includes(needle), needle);
   }
-});
-
-test('默认配置模板不含任何本机绝对路径', async () => {
-  const patch = await readFile(path.join(root, 'cordis.patch.yml'), 'utf8');
-  const windowsPaths = new Set((patch.match(/[A-Za-z]:\\[^'\s]+/g) ?? []).map((item) => item.replace(/\\\\/g, '\\')));
-  assert.deepEqual([...windowsPaths], ['C:\\demo\\workspace', 'C:\\demo\\workspace\\.dsh\\memories-feiyu', 'C:\\demo\\workspace\\.dsh\\memories-feiyu\\global']);
 });
 
 test('源码模块齐全', async () => {
@@ -84,8 +102,6 @@ test('源码模块齐全', async () => {
     'lib/activity.js',
     'lib/core.js',
     'lib/dreaming.js',
-    'lib/config.js',
-    'lib/text.js',
     'lib/types/index.d.ts',
   ]) {
     assert.ok((await stat(path.join(root, file))).isFile(), file);

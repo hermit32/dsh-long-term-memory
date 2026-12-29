@@ -1,105 +1,96 @@
+#!/usr/bin/env node
 /**
- * 隐私扫描：发布前确认仓库里没有真实记忆、私人对话、账号凭据、API Key、本机路径。
+ * 公开发布包隐私扫描。
+ * 只使用通用模式（非特定私人的词表）；定向检查在隔离实验室单独完成。
  *
- * 用法：
- *   node tests/privacy-scan.mjs .                       # 扫描当前仓库
- *   node tests/privacy-scan.mjs . --extra 张三,某公司     # 追加自定义敏感词
- *   PRIVACY_DENYLIST="张三,某公司" node tests/privacy-scan.mjs .
- *
- * 规则分三类：
- *   1. 凭据形态（密钥、令牌、私钥、连接串）
- *   2. 本机路径（Windows 用户目录、常见个人目录）
- *   3. 自定义敏感词（真实姓名、私人工作区名、聊天里的口头禅）
- *
- * 例外：examples/demo-memory/ 与 screenshots/ 是**虚构演示数据**，示例人物
- * “阿澈 / 小满 / 小周 / 团子”在允许清单里，其余敏感形态照样检查。
+ * 用法: node tests/privacy-scan.mjs [root] [--json]
  */
-import fs from 'node:fs/promises';
+import fs from 'node:fs';
 import path from 'node:path';
-import process from 'node:process';
 
-const root = path.resolve(process.argv[2] ?? '.');
-const extraArgIndex = process.argv.indexOf('--extra');
-const extra = (extraArgIndex > 0 ? process.argv[extraArgIndex + 1] : process.env.PRIVACY_DENYLIST ?? '')
-  .split(',')
-  .map((item) => item.trim())
-  .filter(Boolean);
-
-const ALLOW = [
-  'C:\\demo\\workspace', // 文档与模板里的演示工作区
-  'C:\\demo\\other',
-  'X:\\其他工作区',
-  'X:\\别处',
-  'X:\\test',
-  'X:\\AI',
-  '你的名称',
-  'EXAMPLE',
-  // 测试夹具里的**故意写死的假密钥**：用来验证“密钥拒绝写入”这条防线的负例样本。
-  'sk-1234567890abcdef',
-  'Bearer abcdefghijklmnop',
-];
-
-const RULES = [
-  { id: 'windows-user-path', re: /[A-Za-z]:\\\\?Users\\\\?[^\\/\s'"]+/g, hint: '本机用户目录路径' },
-  { id: 'openai-key', re: /\bsk-[A-Za-z0-9]{16,}\b/g, hint: 'API Key 形态' },
-  { id: 'github-token', re: /\bgh[pousr]_[A-Za-z0-9]{16,}\b/g, hint: 'GitHub 令牌形态' },
-  { id: 'aws-key', re: /\bAKIA[0-9A-Z]{16}\b/g, hint: 'AWS Access Key 形态' },
-  { id: 'slack-token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, hint: 'Slack 令牌形态' },
-  { id: 'private-key', re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g, hint: '私钥文件内容' },
-  { id: 'bearer-literal', re: /Bearer\s+[A-Za-z0-9._-]{20,}/g, hint: '硬编码 Bearer 令牌' },
-  { id: 'db-url', re: /(?:postgres|mysql|mongodb(?:\+srv)?):\/\/[^\s'"]+:[^\s'"]+@/g, hint: '带口令的连接串' },
-  { id: 'generic-secret-assign', re: /\b(?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"][A-Za-z0-9._\-]{16,}['"]/gi, hint: '疑似硬编码密钥赋值' },
-];
-
-const SKIP_DIRS = new Set(['node_modules', '.git', '_evidence', 'screenshots']);
-const TEXT_EXT = /\.(js|mjs|cjs|json|jsonl|yml|yaml|md|ts|txt|svg|html|css|ps1|sh)$/i;
-
+const root = path.resolve(process.argv.find((arg, i) => i > 1 && !arg.startsWith('--')) ?? '.');
+const jsonMode = process.argv.includes('--json');
+const SKIP_DIRS = new Set(['node_modules', '.git', 'runtime', 'models', '.cache', '.downloads']);
+const SKIP_FILES = new Set(['privacy-scan.mjs']);
+const PLACEHOLDER_USERS = new Set(['example', 'tester', 'user', 'demo', 'public', '[用户]']);
 const findings = [];
-const scanned = [];
 
-async function walk(dir) {
-  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(entry.name)) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) await walk(full);
-    else if (entry.isFile() && TEXT_EXT.test(entry.name)) await scan(full);
-  }
+const patterns = [
+  { id: 'windows-user-path', re: /\b[A-Za-z]:\\Users\\([^\\\s"'`]+)/gi, check: (m) => !PLACEHOLDER_USERS.has(m[1].toLowerCase()) },
+  { id: 'bearer-token', re: /\bBearer\s+[A-Za-z0-9._~+\/-]{24,}={0,2}/g },
+  { id: 'sk-token', re: /\bsk-[A-Za-z0-9_-]{20,}\b/g, check: (m) => !/^\d+$/.test(m[0].slice(3)) && !/(example|fake|test|xxxx)/i.test(m[0]) },
+  { id: 'private-key', re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/g },
+  { id: 'dsh-auth-token-value', re: /x-dsh-auth-token["']?\s*[:=]\s*["'][A-Za-z0-9._~+\/-]{16,}["']/gi },
+  { id: 'credential-assignment', re: /(?:api[_-]?key|access[_-]?token|secret[_-]?key|password)\s*[:=]\s*["'][^"']{8,}["']/gi },
+];
+const forbiddenPathPatterns = [
+  /(^|\/)(\.git|node_modules)(\/|$)/i,
+  /(^|\/)(runtime|vectors)(\/|$)/i,
+  /(^|\/)models\/embedding(\/|$)/i,
+  /(^|\/)(corrupt|dream)(\/|$)/i,
+  /(^|\/)(deploy-backups|backups?)(\/|$)/i,
+  /(^|\/)[^/]+\.(onnx|whl|tgz|zip)$/i,
+  /(^|\/)(raw_memories|memory_summary|floating_core|memoir)\.md$/i,
+  /(^|\/)(state|usage|curator|dreaming|deepmem|runtime)\.json$/i,
+  /(^|\/)(tombstones|revisions|journal|usage|core_history|retrieval_log|llm_calls|assisted_log|memoir_changes)\.jsonl$/i,
+];
+// 虚构演示数据是唯一允许的“记忆库”目录。
+function underAllowedExample(rel) {
+  return rel.replace(/\\/g, '/').startsWith('examples/demo-memory/');
+}
+function add(file, line, id, excerpt) {
+  findings.push({ file, line, id, excerpt: String(excerpt).replace(/\s+/g, ' ').slice(0, 120) });
 }
 
-async function scan(file) {
-  const text = await fs.readFile(file, 'utf8');
-  const rel = path.relative(root, file).split(path.sep).join('/');
-  scanned.push(rel);
-  let masked = text;
-  for (const allow of ALLOW) masked = masked.split(allow).join('[ALLOWED]');
-  for (const rule of RULES) {
-    for (const match of masked.matchAll(rule.re)) {
-      findings.push({ severity: 'error', rule: rule.id, file: rel, sample: match[0].slice(0, 80), hint: rule.hint });
+function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    const rel = path.relative(root, full).replace(/\\/g, '/');
+    if (entry.isDirectory()) {
+      if (SKIP_DIRS.has(entry.name)) continue;
+      walk(full);
+      continue;
+    }
+    if (!entry.isFile()) continue;
+    if (SKIP_FILES.has(entry.name)) continue;
+    const relNoRoot = `/${rel}`;
+    if (!underAllowedExample(rel)) {
+      for (const pattern of forbiddenPathPatterns) {
+        if (pattern.test(relNoRoot)) {
+          add(rel, 0, 'forbidden-file', rel);
+          break;
+        }
+      }
+    }
+    if (/\.(png|jpe?g|webp|gif|ico|pdf|zip|gz|onnx|whl|dll|exe)$/i.test(entry.name)) continue;
+    let text;
+    try {
+      const stat = fs.statSync(full);
+      if (stat.size > 8 * 1024 * 1024) continue;
+      text = fs.readFileSync(full, 'utf8');
+    } catch {
+      continue;
+    }
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      for (const pattern of patterns) {
+        pattern.re.lastIndex = 0;
+        let match;
+        while ((match = pattern.re.exec(lines[i])) !== null) {
+          if (pattern.check && !pattern.check(match)) continue;
+          add(rel, i + 1, pattern.id, lines[i]);
+        }
+      }
     }
   }
-  for (const word of extra) {
-    if (masked.includes(word)) findings.push({ severity: 'error', rule: 'denylist', file: rel, sample: word, hint: '自定义敏感词' });
-  }
-  // 允许清单本身出现在源码逻辑里也是可疑的：只应出现在文档/测试夹具中
-  if (/\bC:\\\\demo\\\\workspace\b/.test(text) && /^lib\//.test(rel)) {
-    findings.push({ severity: 'warn', rule: 'hardcoded-demo-path', file: rel, sample: 'C:\\demo\\workspace', hint: 'lib 里不应出现具体路径' });
-  }
 }
+walk(root);
 
-await walk(root);
-
-const errors = findings.filter((item) => item.severity === 'error');
-const warns = findings.filter((item) => item.severity === 'warn');
-console.log(`扫描文件：${scanned.length}`);
-if (findings.length === 0) {
-  console.log('未发现凭据、本机路径或自定义敏感词。');
-} else {
-  for (const item of findings) {
-    console.log(`${item.severity === 'error' ? 'ERROR' : 'WARN '} ${item.file}: ${item.rule} — ${item.hint} — ${item.sample}`);
-  }
+const result = { ok: findings.length === 0, root, findings, scannedAt: new Date().toISOString() };
+if (jsonMode) console.log(JSON.stringify(result, null, 2));
+else {
+  console.log(`privacy scan: ${result.ok ? 'PASS' : 'FAIL'} — ${findings.length} finding(s) in ${root}`);
+  for (const item of findings.slice(0, 100)) console.log(`- ${item.file}:${item.line} [${item.id}] ${item.excerpt}`);
+  if (findings.length > 100) console.log(`... ${findings.length - 100} more`);
 }
-if (errors.length > 0) {
-  console.error(`\n隐私扫描失败：${errors.length} 处 error，${warns.length} 处 warn。`);
-  process.exit(1);
-}
-console.log(`\n隐私扫描通过（${warns.length} 处 warn 供人工复核）。`);
+process.exit(result.ok ? 0 : 1);

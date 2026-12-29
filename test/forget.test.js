@@ -81,7 +81,7 @@ test('删除后注入快照不再包含该记忆', async (t) => {
     workspaceSummary: keep.summary,
     entries: active,
     contextWindow: 128000,
-    config: { privateWorkspace: 'C:\\demo\\workspace' },
+    config: { privateWorkspace: 'C:\\memory-workspace' },
   });
   assert.ok(snapshot.text.includes(keep.id));
   assert.ok(!snapshot.text.includes(drop.id));

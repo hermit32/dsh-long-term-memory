@@ -4,22 +4,22 @@ import { buildSnapshot, INDEX_RULES } from '../lib/injection.js';
 import { byteLength, estimateTokens } from '../lib/text.js';
 
 const ACTIVE = [
-  { id: 'mem-00000001', createdAt: '2026-11-20T10:00:00+08:00', updatedAt: '2026-11-20T10:00:00+08:00', summary: '偏好', tags: ['偏好'], importance: 2, content: '对方默认看离线模式。' },
-  { id: 'mem-00000002', createdAt: '2026-11-21T10:00:00+08:00', updatedAt: '2026-11-21T10:00:00+08:00', summary: '相处方式', tags: ['关系'], importance: 2, content: '对方讨厌被催。' },
+  { id: 'mem-00000001', createdAt: '2026-11-20T10:00:00+08:00', updatedAt: '2026-11-20T10:00:00+08:00', summary: '整理偏好', tags: ['旧书目录'], importance: 2, content: '用户先看工具清单。' },
+  { id: 'mem-00000002', createdAt: '2026-11-21T10:00:00+08:00', updatedAt: '2026-11-21T10:00:00+08:00', summary: '相处方式', tags: ['关系'], importance: 2, content: '用户讨厌被催。' },
 ];
 
 const CORE = [
-  { id: 'fc-00000001', title: '当前重点', body: '对方正在重建记忆系统，要求先备份再改生产。', sources: ['mem-00000001', 'mem-00000002'], createdAt: '', updatedAt: '' },
+  { id: 'fc-00000001', title: '当前重点', body: '用户正在重建记忆系统，要求先备份再改生产。', sources: ['mem-00000001', 'mem-00000002'], createdAt: '', updatedAt: '' },
 ];
 
 test('快照包含浮动核心记忆小节，并标注来源', () => {
   const snapshot = buildSnapshot({
     globalSummary: '',
-    workspaceSummary: '# 我记住的用户\n\n对方是一个会自己动手的人。',
+    workspaceSummary: '# 我记住的用户\n\n用户是一个会自己动手的人。',
     entries: ACTIVE,
     coreItems: CORE,
     contextWindow: 200000,
-    config: { privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.match(snapshot.text, /## 浮动核心记忆/);
   assert.match(snapshot.text, /fc-00000001/);
@@ -35,7 +35,7 @@ test('浮动核心关闭时不注入', () => {
     entries: ACTIVE,
     coreItems: CORE,
     contextWindow: 200000,
-    config: { privateWorkspace: 'C:/demo/workspace', coreEnabled: false },
+    config: { privateWorkspace: 'C:/memory-workspace', coreEnabled: false },
   });
   assert.equal(/^## 浮动核心记忆$/m.test(snapshot.text), false);
   assert.equal(snapshot.core.shown, 0);
@@ -44,11 +44,11 @@ test('浮动核心关闭时不注入', () => {
 test('与长期记忆重复的浮动核心在注入时被跳过', () => {
   const snapshot = buildSnapshot({
     globalSummary: '',
-    workspaceSummary: '## 对方是谁\n\n对方正在重建记忆系统，要求先备份再改生产。',
+    workspaceSummary: '## 用户是谁\n\n用户正在重建记忆系统，要求先备份再改生产。',
     entries: ACTIVE,
     coreItems: CORE,
     contextWindow: 200000,
-    config: { privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.equal(snapshot.text.includes('fc-00000001'), false);
   assert.equal(snapshot.core.shown, 0);
@@ -71,7 +71,7 @@ test('浮动核心注入不突破上下文预算：预算很小时先收缩核�
     entries: ACTIVE,
     coreItems,
     contextWindow: 20000,
-    config: { privateWorkspace: 'C:/demo/workspace', contextBudgetRatio: 0.08, contextBudgetHardRatio: 0.10 },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.ok(byteLength(normal.text) <= normal.contextBudget.bytes, `${byteLength(normal.text)} <= ${normal.contextBudget.bytes}`);
   assert.ok(estimateTokens(normal.text) <= normal.contextBudget.tokens);
@@ -84,7 +84,7 @@ test('浮动核心注入不突破上下文预算：预算很小时先收缩核�
     entries: ACTIVE,
     coreItems,
     contextWindow: 4000,
-    config: { privateWorkspace: 'C:/demo/workspace', contextBudgetRatio: 0.08, contextBudgetHardRatio: 0.10 },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.equal(tiny.index.shown, 0);
   assert.equal(tiny.core.shown, 0);

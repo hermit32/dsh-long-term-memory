@@ -14,9 +14,16 @@ state.json.bak
 core_tombstones.json
 curator.json
 dreaming.json
+deepmem.json
+curator.json
 runtime.json
 parse-diagnostics.json
+retrieval_log.jsonl
+llm_calls.jsonl
+assisted_log.jsonl
 corrupt/
+vectors/
+dream/
 
 # 本地配置与凭据
 .env
@@ -27,13 +34,21 @@ config.local.yml
 *.pem
 *.key
 credentials*.json
+*.credentials.yaml
 
-# 截图工作目录与临时文件
+# 向量运行时与模型（由 install-embedding.ps1 下载/放置，不进 ZIP）
+runtime/
+models/embedding/
+*.onnx
+*.whl
+
+# 临时与日志
 _evidence/
 _screenshots-raw/
 *.log
 tmp/
 .tmp/
+.downloads/
 
 # 编辑器与系统
 .vscode/

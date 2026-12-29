@@ -1,21 +1,20 @@
 {
   "name": "dsh-memory-feiyu",
-  "version": "2.0.2",
+  "version": "2.4.0",
   "type": "module",
-  "description": "Long-term memory plugin for DeepSeek Harness: atomic short-term memories, AI-curated long-term profile, floating core memory, cold archive, and incremental context injection.",
+  "description": "DeepSeek Harness 长期记忆插件：短期/长期记忆、浮动核心、冷库、共同回忆录、Curator、Dreaming、Deep、本地向量检索、设置页与维护工具。",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "keywords": [
     "dsh",
     "deepseek-harness",
     "dsh-plugin",
     "memory",
     "long-term-memory",
-    "context-injection",
-    "llm-agent"
+    "local-embedding"
   ],
-  "engines": {
-    "node": ">=22"
-  },
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
@@ -29,9 +28,21 @@
     "lib",
     "scripts",
     "locale",
+    "install",
+    "docs",
+    "examples",
     "cordis.patch.yml",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "ARCHITECTURE.md",
+    "INSTALL.md",
+    "INSTALL_FOR_DSH.md",
+    "DISASTER_RECOVERY.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "THIRD_PARTY_NOTICES.md",
+    "UPSTREAM_LICENSE_NOTICE.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
@@ -51,14 +62,16 @@
   },
   "scripts": {
     "test": "node --test",
-    "repair-summary-index": "node scripts/repair-summary-index.mjs",
     "privacy:scan": "node tests/privacy-scan.mjs .",
     "package:check": "node tests/check-package.mjs",
-    "demo:check": "node tests/check-demo-data.mjs",
-    "link:dsh-deps": "node scripts/link-runtime-deps.mjs"
+    "verify:embedding": "node install/verify-embedding.mjs",
+    "repair-summary-index": "node scripts/repair-summary-index.mjs",
+    "deep-backfill": "node scripts/deep-backfill.mjs",
+    "eval-retrieval": "node scripts/eval-retrieval.mjs"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "3.19.0"
+    "@deepseek-ai/schemastery": "3.19.0",
+    "yaml": "2.9.1"
   },
   "repository": {
     "type": "git",

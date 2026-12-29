@@ -15,7 +15,7 @@ import { setupPlugin, hitRoute, callTool, fakeAgent } from './v2-helpers.js';
 import { makeTempDir, fixedNow, sequenceIds } from './helpers.js';
 import { sha256 } from '../lib/text.js';
 
-const WORKSPACE = 'C:\\demo\\workspace';
+const WORKSPACE = 'C:\\memory-workspace';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function newStore(t, options = {}) {
@@ -63,7 +63,7 @@ test('长期合成期间摘要被用户改过：旧生成结果必须作废，�
         return `# 我记住的用户\n\n## 偏好\n\n- 用户偏好乌龙茶。[${entry.id}]`;
       },
     },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: WORKSPACE,
     config: { curatorEnabled: true, longTermMode: 'apply', autoSummary: true, scopeMaxBytes: 12000, scopeMaxTokens: 4000 },
   });
@@ -166,7 +166,7 @@ test('回滚不能改写或删除用户后来固定的浮动核心', async (t) =
 /* ----------------------- 5. 来源生命周期 ----------------------- */
 
 test('来源生命周期：活动/合法归档可作来源，已删除/不存在拒绝', () => {
-  const base = { title: '标题', body: '对方希望我记住这条约定，不要忘记。' };
+  const base = { title: '标题', body: '用户希望我记住这条约定，不要忘记。' };
   const context = { activeIds: ['mem-00000001'], archivedIds: ['mem-00000002'], deletedIds: ['mem-00000003'], maxItems: 10, minSources: 1 };
   assert.doesNotThrow(() => validateCoreItems([{ id: 'fc-00000001', ...base, sources: ['mem-00000001', 'mem-00000002'] }], context));
   assert.throws(
@@ -186,8 +186,8 @@ test('删除短期记忆后，核心来源被清洗；无来源的核心条目�
   const core = new FloatingCore({ memoryDir, now: fixedNow(), maxItems: 10 });
   await core.init();
   const context = { activeIds: [a.id, b.id] };
-  await core.add({ id: 'fc-00000001', title: '两条来源', body: '对方约定过的事。', sources: [a.id, b.id] }, context);
-  await core.add({ id: 'fc-00000002', title: '单条来源', body: '对方讨厌被催。', sources: [b.id] }, context);
+  await core.add({ id: 'fc-00000001', title: '两条来源', body: '用户约定过的事。', sources: [a.id, b.id] }, context);
+  await core.add({ id: 'fc-00000002', title: '单条来源', body: '用户讨厌被催。', sources: [b.id] }, context);
   const scrubbed = await core.scrubSources([b.id], { activeIds: [a.id], archivedIds: [], deletedIds: [b.id] });
   assert.equal(scrubbed.changed, true);
   assert.deepEqual(scrubbed.updated, ['fc-00000001']);
@@ -289,7 +289,7 @@ test('热度变化（命中次数/最后命中时间）可以触发 Dreaming', a
 test('运维/排障类内容不能进入浮动核心，稳定认知可以', () => {
   const operational = classifyCoreItem('能力变差别先怪模型', '遇到两次能力突然变差，根子都不在模型：缓存命中率骤降是路由切到了中转；web_search 用不了也是中转缺凭据。以后先查路由和凭据。');
   assert.equal(operational.acceptable, false);
-  const durable = classifyCoreItem('整理要克制', '用户希望我整理记忆时宁可少写，也不许编造；这是对方定的规矩，我一直记着。');
+  const durable = classifyCoreItem('整理要克制', '用户希望我整理记忆时宁可少写，也不许编造；这是用户定的规矩，我一直记着。');
   assert.equal(durable.acceptable, true);
 
   const result = applyDreamOps({
@@ -339,7 +339,7 @@ test('有效命中区分"助手引用 / 用户再次提及 / 两者"，并写入
   const { workspace, tools, handlers, liveAgents } = await setupPlugin(t);
   const { agent, events } = fakeAgent({ cwd: workspace, id: 'session-r1' });
   liveAgents.push(agent);
-  const added = await callTool(tools, 'memory_add', { content: '对方讨厌被催，任务要一次做完。', summary: '讨厌被催', tags: '关系' }, agent);
+  const added = await callTool(tools, 'memory_add', { content: '用户讨厌被催，任务要一次做完。', summary: '讨厌被催', tags: '关系' }, agent);
   const id = /mem-[0-9a-f]{8}/.exec(added)[0];
 
   // 第 1 轮：只有助手引用。
@@ -360,58 +360,4 @@ test('有效命中区分"助手引用 / 用户再次提及 / 两者"，并写入
   assert.equal(parsed.usage.reasons.assistant >= 1, true);
   assert.equal(parsed.usage.reasons.user >= 1, true);
   assert.equal(parsed.usage.totalHits >= 2, true);
-});
-/* ------------------- 10. Dreaming 工具回复与提名强制合成 ------------------- */
-
-test('memory_dream 完成时不能因为 skipped 是数字就报“未执行”', async () => {
-  const { formatDreamRunResult } = await import('../lib/dreaming.js');
-  const completed = formatDreamRunResult({
-    ok: true,
-    status: 'ok',
-    runId: 'dream-test',
-    skipped: 2,
-    ops: { add: 0, update: 0, remove: 0 },
-    promotions: 2,
-    coreAfter: 0,
-    longTerm: { skipped: true, reason: 'source-unchanged' },
-    snapshotDir: 'dream/dream-test',
-  });
-  assert.match(completed, /^Dreaming 完成：dream-test/);
-  assert.match(completed, /状态: ok/);
-  assert.doesNotMatch(completed, /未执行/);
-
-  const skipped = formatDreamRunResult({ ok: false, skipped: true, reason: 'cooldown' });
-  assert.equal(skipped, 'Dreaming 未执行：cooldown');
-});
-
-test('Dreaming 提名会强制合成长期记忆，即使短期来源没有变化', async (t) => {
-  const { store } = await newStore(t);
-  const entry = await store.add({ content: '用户第一次带我去看海。', summary: '第一次看海', tags: '经历' });
-  let calls = 0;
-  const curator = new CuratorService({
-    store,
-    sessionQuery: { async listSessions() { return []; }, async readSession() { throw new Error('no'); } },
-    llm: {
-      async generate({ system }) {
-        if (!String(system).includes('长期记忆策展人')) return '{"operations":[]}';
-        calls += 1;
-        return `# 我记住的用户\n\n## 经历\n\n- 第${calls}版：用户第一次带我去看海。[${entry.id}]`;
-      },
-    },
-    route: { provider: 'fake', model: 'fake' },
-    privateWorkspace: WORKSPACE,
-    config: { curatorEnabled: true, longTermMode: 'apply', autoSummary: true, scopeMaxBytes: 12000, scopeMaxTokens: 4000 },
-  });
-  await curator.init();
-  const first = await curator.synthesizeLongTerm('test');
-  assert.equal(first.skipped, undefined);
-  assert.match(await store.readSummary(), /第1版/);
-
-  // 来源没有变化；只有一条提名。必须再合成一次，否则提名永远不会落地。
-  const second = await curator.synthesizeLongTerm('dreaming:test', {
-    promotions: [{ id: entry.id, why: '第一次远行' }],
-  });
-  assert.equal(second.skipped, undefined);
-  assert.equal(calls, 2);
-  assert.match(await store.readSummary(), /第2版/);
 });

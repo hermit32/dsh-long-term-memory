@@ -39,7 +39,7 @@ function makeAgent(workspace) {
       header: { cwd: workspace },
       deriveMessages: () => messages,
     },
-    model: { current: () => undefined },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inbox: {
       nextStep: pending,
       replace(id, message) {
@@ -62,7 +62,7 @@ function makeAgent(workspace) {
 
 test('同一轮多次写入只保留一条最终待注入快照，并在消费后不重复', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const { ctx, tools, handlers, setLive } = makeContext();
   await apply(ctx, {

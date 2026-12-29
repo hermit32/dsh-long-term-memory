@@ -14,7 +14,7 @@ import {
 } from '../lib/curator.js';
 import { makeTempDir } from './helpers.js';
 
-const WORKSPACE = 'C:\\demo\\workspace';
+const WORKSPACE = 'C:\\memory-workspace';
 
 function makeSession(index, turns = 4, baseTime = 1_700_000_000_000, cwd = WORKSPACE) {
   const events = [];
@@ -43,7 +43,7 @@ function makeSession(index, turns = 4, baseTime = 1_700_000_000_000, cwd = WORKS
 
 async function setup(t, overrides = {}) {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const store = new MemoryStore({
     memoryDir: path.join(dir, 'memories'),
@@ -97,7 +97,7 @@ test('5 个根会话各 4 轮合计 20 轮触发一次 Curator，重复运行不
     store,
     sessionQuery,
     llm: { generate: async () => JSON.stringify(addOperation()) },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorThresholdTurns: 20, curatorBatchBytes: 100000 },
   });
@@ -125,7 +125,7 @@ test('未达到 20 轮不会误触发写入', async (t) => {
     store,
     sessionQuery,
     llm: { generate: async () => JSON.stringify(addOperation()) },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true },
   });
@@ -143,7 +143,7 @@ test('空结果不新增记忆，但推进游标避免重复处理', async (t) =
     store,
     sessionQuery,
     llm: { generate: async () => '{"operations":[],"needsConfirmation":[]}' },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000 },
   });
@@ -166,7 +166,7 @@ test('已删除记忆不会被自动重新添加', async (t) => {
     store,
     sessionQuery,
     llm: { generate: async () => JSON.stringify(addOperation()) },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000 },
   });
@@ -197,7 +197,7 @@ test('已有手写事实比证据新时，Curator 标记待确认而不覆盖', 
     store,
     sessionQuery,
     llm: { generate: async () => JSON.stringify(operation) },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000 },
   });
@@ -278,7 +278,7 @@ test('prepareCall + stream 路径也能完成一次提取', async (t) => {
   const llm = {
     async prepareCall() {
       return {
-        config: { provider: 'fake', model: 'fake' },
+        config: { provider: 'deepseek-account', model: 'deepseek-flash' },
         async *stream() {
           yield { type: 'text-delta', text: text.slice(0, 20) };
           yield { type: 'text-delta', text: text.slice(20) };
@@ -291,7 +291,7 @@ test('prepareCall + stream 路径也能完成一次提取', async (t) => {
     store,
     sessionQuery,
     llm,
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000 },
   });
@@ -312,7 +312,7 @@ test('LLM 首次只返回推理/空文本时，重试一次仍能写入', async 
       calls += 1;
       seenOptions.push(options);
       return {
-        config: { provider: 'fake', model: 'fake' },
+        config: { provider: 'deepseek-account', model: 'deepseek-flash' },
         async *stream() {
           if (calls === 1) {
             yield { type: 'reasoning-delta', text: '先想一想这条事实是否值得长期保存。' };
@@ -329,7 +329,7 @@ test('LLM 首次只返回推理/空文本时，重试一次仍能写入', async 
     store,
     sessionQuery,
     llm,
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000, curatorRunsPerHour: 100 },
   });
@@ -350,7 +350,7 @@ test('LLM 输出被 max-tokens 截断时重试，只写入完整文本', async (
     async prepareCall() {
       calls += 1;
       return {
-        config: { provider: 'fake', model: 'fake' },
+        config: { provider: 'deepseek-account', model: 'deepseek-flash' },
         async *stream() {
           if (calls === 1) {
             yield { type: 'text-delta', text: '{"operations":[{"op":"add","content":"被截' };
@@ -367,7 +367,7 @@ test('LLM 输出被 max-tokens 截断时重试，只写入完整文本', async (
     store,
     sessionQuery,
     llm,
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000, curatorRunsPerHour: 100 },
   });
@@ -388,7 +388,7 @@ test('重启后从 curator.json 恢复游标，不重复整理', async (t) => {
     store,
     sessionQuery,
     llm,
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000 },
   });
@@ -398,7 +398,7 @@ test('重启后从 curator.json 恢复游标，不重复整理', async (t) => {
     store,
     sessionQuery,
     llm,
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000 },
   });
@@ -416,7 +416,7 @@ test('模拟写入后未推进游标：重跑按内容去重，不重复新增',
     store,
     sessionQuery,
     llm,
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000, curatorRunsPerHour: 100 },
   });
@@ -499,7 +499,7 @@ test('端到端： Curator 收到排障/临时操作时只跳过，不写入记�
     store,
     sessionQuery,
     llm: { generate: async () => JSON.stringify(operation) },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: workspace,
     config: { curatorEnabled: true, curatorBackfill: true, curatorBatchBytes: 100000, curatorRunsPerHour: 100 },
   });

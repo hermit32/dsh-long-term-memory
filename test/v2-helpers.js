@@ -28,7 +28,11 @@ export function fakeContext(options = {}) {
       return factory();
     },
     get(name) {
-      if (name === 'llm') return undefined;
+      if (name === 'llm') return options.llm;
+      if (name === 'agentDefaultModel') {
+        if (!Object.prototype.hasOwnProperty.call(options, 'defaultModel')) return undefined;
+        return { currentSelection: () => options.defaultModel };
+      }
       if (name === 'agents') {
         return {
           list: () => liveAgents,
@@ -68,7 +72,7 @@ export function fakeAgent({ cwd, id = 'session-1', events = [] }) {
       deriveMessages: () => messages,
       snapshotEvents: () => events,
     },
-    model: { current: () => undefined },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inbox: null,
     inject(message) {
       injected.push(message);
@@ -80,7 +84,7 @@ export function fakeAgent({ cwd, id = 'session-1', events = [] }) {
 
 export async function setupPlugin(t, overrides = {}) {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const fake = fakeContext(overrides.context);
   await apply(fake.ctx, {

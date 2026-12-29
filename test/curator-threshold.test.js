@@ -30,7 +30,7 @@ test('early event 不能绕过 20 轮累计阈值', async (t) => {
     store,
     sessionQuery,
     llm: { generate: async () => '{"operations":[],"needsConfirmation":[]}' },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: 'C:\\acceptance',
     config: {
       curatorEnabled: true,

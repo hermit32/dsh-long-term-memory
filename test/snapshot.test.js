@@ -22,7 +22,7 @@ async function setup(t) {
   return { dir, store };
 }
 
-function currentSnapshot(store, privateWorkspace = 'C:/demo/workspace') {
+function currentSnapshot(store, privateWorkspace = 'C:/memory-workspace') {
   return store.readGlobalSummary().then(async (globalSummary) => buildSnapshot({
     globalSummary,
     workspaceSummary: await store.readSummary(),
@@ -61,7 +61,7 @@ test('跨进程重新生成的内容完全一致', async (t) => {
       ...process.env,
       FEIYU_MEMORY_DIR: store.memoryDir,
       FEIYU_GLOBAL_DIR: store.globalMemoryDir,
-      FEIYU_WORKSPACE: 'C:/demo/workspace',
+      FEIYU_WORKSPACE: 'C:/memory-workspace',
     },
   });
   const remote = JSON.parse(output);

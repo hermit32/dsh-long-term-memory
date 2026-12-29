@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import { apply } from '../lib/index.js';
 import { makeTempDir } from './helpers.js';
 
-const WORKSPACE = 'C:\\demo\\workspace';
+const WORKSPACE = 'C:\\memory-workspace';
 
 function session(index, turns = 4) {
   const events = [];
@@ -21,7 +21,7 @@ function session(index, turns = 4) {
 
 test('turn/end 达到阈值后自动触发 Curator，并把提取结果写入记忆库', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const sessions = [1, 2, 3, 4, 5].map((index) => session(index));
   for (const item of sessions) item.header.cwd = workspace;
@@ -31,7 +31,7 @@ test('turn/end 达到阈值后自动触发 Curator，并把提取结果写入记
   const injected = [];
   const agent = {
     session: { id: 'session-root', header: { cwd: workspace }, deriveMessages: () => [] },
-    model: { current: () => ({ provider: 'fake', model: 'fake' }) },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inject(message) { injected.push(message); },
   };
   const llm = {
@@ -66,6 +66,8 @@ test('turn/end 达到阈值后自动触发 Curator，并把提取结果写入记
     get(name) {
       if (name === 'llm') return llm;
       if (name === 'sessionQuery') return sessionQuery;
+      // 宿主可提供这个服务；v2.2.1 起记忆后台路由不读取它，只使用显式白名单配置。
+      if (name === 'agentDefaultModel') return { currentSelection: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) };
       if (name === 'agents') return { list: () => [agent], get: () => agent, roots: () => [agent] };
       return undefined;
     },

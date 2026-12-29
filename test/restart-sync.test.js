@@ -32,14 +32,14 @@ function contextFor(agent) {
 function agentWith(workspace, messages) {
   return {
     session: { id: 'session-restart', header: { cwd: workspace }, deriveMessages: () => messages },
-    model: { current: () => undefined },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inject(message) { messages.push(message); },
   };
 }
 
 test('重启后仍能基于消息里的 sync 状态做增量同步，而不是重新全量覆盖', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const config = {
     privateWorkspace: workspace,

@@ -1,0 +1,51 @@
+{
+  "id": "bge-m3-onnx-int8",
+  "model": "BAAI/bge-m3 (ONNX INT8, community conversion)",
+  "upstream": "BAAI/bge-m3",
+  "repo": "onnx-community/bge-m3-ONNX",
+  "revision": "25b9af8e87a38eb120cfe87125383677b9cd309e",
+  "license": "MIT (upstream)",
+  "dims": 1024,
+  "maxTokens": 8192,
+  "pooling": "cls + l2-normalize",
+  "runtime": {
+    "python": "3.12.8-embeddable (win-amd64)",
+    "numpy": "2.1.3",
+    "onnxruntime": "1.20.1",
+    "tokenizers": "0.20.3",
+    "provider": "CPUExecutionProvider"
+  },
+  "installDir": "models/embedding/bge-m3-onnx-int8",
+  "files": [
+    {
+      "path": "model_int8.onnx",
+      "url": "https://huggingface.co/onnx-community/bge-m3-ONNX/resolve/25b9af8e87a38eb120cfe87125383677b9cd309e/onnx/model_int8.onnx",
+      "sha256": "2237f770aad5c71bbc1fc2d361a57f9a37400574cc9eff32626f0cdb49234730",
+      "bytes": 568479395
+    },
+    {
+      "path": "tokenizer.json",
+      "url": "https://huggingface.co/onnx-community/bge-m3-ONNX/resolve/25b9af8e87a38eb120cfe87125383677b9cd309e/tokenizer.json",
+      "sha256": "249df0778f236f6ece390de0de746838ef25b9d6954b68c2ee71249e0a9d8fd4",
+      "bytes": 17082799
+    },
+    {
+      "path": "config.json",
+      "url": "https://huggingface.co/onnx-community/bge-m3-ONNX/resolve/25b9af8e87a38eb120cfe87125383677b9cd309e/config.json",
+      "sha256": "70dae5884ced999af00244f776ac9eaa71538d68497d3d6a6091e0318cd32905",
+      "bytes": 658
+    },
+    {
+      "path": "tokenizer_config.json",
+      "url": "https://huggingface.co/onnx-community/bge-m3-ONNX/resolve/25b9af8e87a38eb120cfe87125383677b9cd309e/tokenizer_config.json",
+      "sha256": "b87c8703482b0300d3da30e201519aa641f6a450f5eb5bf1e624afbf70c74d80",
+      "bytes": 1203
+    },
+    {
+      "path": "special_tokens_map.json",
+      "url": "https://huggingface.co/onnx-community/bge-m3-ONNX/resolve/25b9af8e87a38eb120cfe87125383677b9cd309e/special_tokens_map.json",
+      "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "bytes": 964
+    }
+  ]
+}

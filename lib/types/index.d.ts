@@ -164,7 +164,45 @@ export interface MemoryEntry {
     quote: string;
     quoteHash: string;
   }>;
+  /** v2.1：二级分类 ID（例如 relation.memory）。 */
+  category?: string;
+  /** v2.1：情感分 0~5。 */
+  affect?: number;
+  /** v2.1：fact=用户明说过；inference=模型推断（必须有 inferenceBasis）。 */
+  evidenceType?: 'fact' | 'inference';
+  inferenceBasis?: string;
+  /** v2.1：可信度 0~100。 */
+  confidence?: number;
+  /** v2.1：current / historical（被替代）/ expired（失效）。 */
+  validity?: 'current' | 'historical' | 'expired';
+  validityReason?: string;
+  validUntil?: string;
+  supersedes?: string;
+  supersededBy?: string;
+  related?: string[];
+  observedAt?: string;
+  mergedFrom?: string[];
 }
+
+/** v2.1：共同回忆录条目。 */
+export interface MemoirItem {
+  id: string;
+  at: string;
+  title: string;
+  category: string;
+  affect: number;
+  related: string[];
+  background: string;
+  course: string;
+  followup: string;
+  quote: string;
+  status: 'active' | 'archived';
+  archivedAt?: string;
+  archiveReason?: string;
+}
+
+/** v2.1：记忆有效性状态。 */
+export type ValidityState = 'current' | 'superseded' | 'expired' | 'deleted' | 'archived';
 
 export interface SearchResult extends MemoryEntry {
   score: number;

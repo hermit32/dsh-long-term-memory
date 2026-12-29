@@ -1,11 +1,9 @@
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formatIndexLine, renderIndex, buildSnapshot } from '../lib/injection.js';
 import { resolveContextBudget, normalizeConfig, DEFAULT_CONFIG } from '../lib/config.js';
 import { estimateTokens } from '../lib/text.js';
-import path from 'node:path';
-
-const PROPORTIONAL_BUDGET = { ...DEFAULT_CONFIG, contextBudgetRatio: 0.08, contextBudgetHardRatio: 0.10 };
 
 function entry(index, overrides = {}) {
   return {
@@ -57,10 +55,29 @@ test('超出预算时按完整行截断并显示省略数量', () => {
   assert.equal(result.total, 80);
   assert.equal(result.shown + result.omitted, 80);
   assert.ok(result.bytes <= 900);
-  assert.match(result.text, new RegExp(`（省略 ${result.omitted} 条记忆`));
+  assert.match(result.text, new RegExp(`（省略 ${result.omitted} 条较早的记忆`));
   for (const line of result.text.split('\n').filter((line) => line.startsWith('- mem-'))) {
     assert.match(line, /^- mem-[0-9a-f]{8} · .+ · .+ · .+$/);
   }
+});
+
+test('超出预算时优先保留最新记忆，而不是最旧', () => {
+  const entries = Array.from({ length: 30 }, (_, i) => entry(i + 1, {
+    createdAt: `2026-11-${String(i + 1).padStart(2, '0')}T10:00:00+08:00`,
+    summary: `第 ${i + 1} 条的记忆概述 ${'补充'.repeat(12)}`,
+  }));
+  const result = renderIndex(entries, { maxBytes: 800, maxTokens: 1000 });
+  assert.ok(result.omitted > 0);
+  const shownIds = result.text.split('\n')
+    .map((line) => /^- (mem-[0-9a-f]{8}) ·/.exec(line)?.[1])
+    .filter(Boolean);
+  assert.equal(shownIds.length, result.shown);
+  const newestId = entries.at(-1).id;
+  const oldestId = entries[0].id;
+  assert.ok(shownIds.includes(newestId), '最新条目必须出现在索引里');
+  assert.ok(!shownIds.includes(oldestId), '最旧条目应被省略');
+  // 显示的仍是时间升序
+  assert.deepEqual([...shownIds].sort(), shownIds);
 });
 
 test('索引预算为 0 时不输出任何条目', () => {
@@ -70,48 +87,32 @@ test('索引预算为 0 时不输出任何条目', () => {
   assert.equal(result.text.includes('mem-00000001'), false);
 });
 
-test('默认关闭比例预算：已知或未知窗口均不触发比例封顶', () => {
-  assert.equal(DEFAULT_CONFIG.contextBudgetRatio, 0);
-  assert.equal(DEFAULT_CONFIG.contextBudgetHardRatio, 0);
-  for (const window of [16000, 128000, undefined]) {
-    const budget = resolveContextBudget(window);
-    assert.equal(budget.source, 'unlimited');
-    assert.equal(budget.tokens, Infinity);
-    assert.equal(budget.hardTokens, Infinity);
-  }
-  const entries = Array.from({ length: 200 }, (_, i) => entry(i + 1));
-  const snap = buildSnapshot({ entries, contextWindow: 16000 });
-  assert.equal(snap.index.shown, 200);
-  assert.ok(snap.index.bytes <= DEFAULT_CONFIG.indexMaxBytes);
-  assert.ok(snap.index.tokens <= DEFAULT_CONFIG.indexMaxTokens);
-});
-
-test('显式启用上下文预算：8%、10% 硬上限与 8192 回退', () => {
-  const model = resolveContextBudget(128000, PROPORTIONAL_BUDGET);
+test('上下文预算：8%、10% 硬上限与 8192 回退', () => {
+  const model = resolveContextBudget(128000, DEFAULT_CONFIG);
   assert.equal(model.tokens, 10240);
   assert.equal(model.bytes, 40960);
   assert.equal(model.hardTokens, 12800);
   assert.equal(model.source, 'model');
 
-  const fallback = resolveContextBudget(undefined, PROPORTIONAL_BUDGET);
+  const fallback = resolveContextBudget(undefined, DEFAULT_CONFIG);
   assert.equal(fallback.tokens, 8192);
   assert.equal(fallback.bytes, 32768);
   assert.equal(fallback.source, 'fallback');
 
-  const actualWindow = resolveContextBudget(1048576, PROPORTIONAL_BUDGET);
+  const actualWindow = resolveContextBudget(1048576, DEFAULT_CONFIG);
   assert.equal(actualWindow.tokens, 83886);
   assert.equal(actualWindow.hardTokens, 104857);
   assert.equal(actualWindow.source, 'model');
 
-  const tiny = resolveContextBudget(1000, PROPORTIONAL_BUDGET);
+  const tiny = resolveContextBudget(1000, DEFAULT_CONFIG);
   assert.equal(tiny.tokens, 80);
   assert.ok(tiny.tokens <= tiny.hardTokens);
 });
 
 test('配置校验拒绝摘要预算被挤占', () => {
   assert.throws(() => normalizeConfig({
-    privateWorkspace: path.resolve('demo/workspace'),
-    memoryDir: path.resolve('demo/workspace/.dsh/memories-feiyu'),
+    privateWorkspace: path.resolve('memory-workspace'),
+    memoryDir: path.resolve('memory-workspace/.dsh/memories-feiyu'),
     maxBytes: 1000,
     scopeMaxBytes: 12000,
     globalMaxBytes: 2000,
@@ -122,10 +123,10 @@ test('快照总量不超过实际上下文预算', () => {
   const entries = Array.from({ length: 20 }, (_, i) => entry(i + 1));
   const snap = buildSnapshot({
     globalSummary: '全局摘要：用户偏好简体中文。',
-    workspaceSummary: '工作区摘要：正在进行记忆系统重建。',
+    workspaceSummary: '工作区摘要：正在进行长期记忆系统重建。',
     entries,
     contextWindow: 128000,
-    config: { ...PROPORTIONAL_BUDGET, privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.ok(snap.totalBytes <= snap.contextBudget.bytes);
   assert.ok(snap.totalTokens <= snap.contextBudget.tokens);
@@ -136,18 +137,22 @@ test('快照总量不超过实际上下文预算', () => {
   assert.match(snap.text, /索引使用规则/);
 });
 
-test('全局摘要预算不会被工作区摘要挤掉', () => {
+test('全局摘要不会被工作区摘要挤掉，超长长期摘要按当前动态预算保留优先', () => {
   const snap = buildSnapshot({
     globalSummary: '全局摘要关键句：这条必须保留。',
     workspaceSummary: `工作区摘要：${'工'.repeat(30000)}`,
     entries: [],
     contextWindow: 128000,
-    config: { ...PROPORTIONAL_BUDGET, privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.match(snap.text, /全局摘要关键句：这条必须保留。/);
   assert.ok(snap.summaries.globalBytes > 0);
-  assert.ok(snap.summaries.totalBytes <= 14000);
-  assert.match(snap.text, /长期记忆因预算截断/);
+  // 当前设计不再用旧 scopeMaxBytes/maxBytes（12KB/14KB）截断长期摘要；
+  // 摘要按动态上下文预算保留，优先于索引/核心等可裁剪内容。
+  assert.ok(snap.summaries.totalBytes > 14000, '旧 14000B 固定上限已退出');
+  assert.ok(snap.totalBytes <= snap.contextBudget.bytes, '仍受模型上下文字节预算保护');
+  assert.ok(snap.totalTokens <= snap.contextBudget.hardTokens, '摘要保留优先，但不超过硬 token 上限');
+  assert.match(snap.text, /长期记忆因模型上下文预算截断/);
 });
 
 test('窗口很小时索引按预算截断，整体不超预算', () => {
@@ -157,13 +162,13 @@ test('窗口很小时索引按预算截断，整体不超预算', () => {
     workspaceSummary: '',
     entries,
     contextWindow: 16000,
-    config: { ...PROPORTIONAL_BUDGET, privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.equal(snap.contextBudget.tokens, 1280);
   assert.ok(snap.totalBytes <= snap.contextBudget.bytes);
   assert.ok(snap.totalTokens <= snap.contextBudget.tokens);
   assert.ok(snap.index.omitted > 0);
-  assert.match(snap.text, new RegExp(`（省略 ${snap.index.omitted} 条记忆`));
+  assert.match(snap.text, new RegExp(`（省略 ${snap.index.omitted} 条较早的记忆`));
 });
 
 test('无法读取窗口时使用 8192 tokens 回退', () => {
@@ -171,7 +176,7 @@ test('无法读取窗口时使用 8192 tokens 回退', () => {
     workspaceSummary: '',
     entries: [entry(1)],
     contextWindow: undefined,
-    config: { ...PROPORTIONAL_BUDGET, privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.equal(snap.contextBudget.tokens, 8192);
   assert.equal(snap.contextBudget.source, 'fallback');

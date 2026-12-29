@@ -4,7 +4,7 @@
  *
  * 默认只读检查；加 --apply 才写入，并在写入前备份旧索引。
  * 用法：
- *   node scripts/repair-summary-index.mjs --memory-dir "X:\path\memories-feiyu" [--apply]
+ *   node scripts/repair-summary-index.mjs --memory-dir "C:\path\memories-feiyu" [--apply]
  */
 import path from 'node:path';
 import { MemoryStore } from '../lib/store.js';
@@ -21,11 +21,13 @@ if (!memoryDir) {
 }
 const apply = process.argv.includes('--apply');
 const store = new MemoryStore({ memoryDir: path.resolve(memoryDir) });
-await store.init();
-const before = await store.summaryIndexReport();
 if (!apply) {
+  // 检查模式必须真正只读：不调用 store.init()，不创建任何目录或文件。
+  const before = await store.summaryIndexReport();
   console.log(JSON.stringify({ mode: 'check', memoryDir: store.memoryDir, ...before }, null, 2));
   process.exit(before.ok ? 0 : 1);
 }
+await store.init();
+const before = await store.summaryIndexReport();
 const result = await store.repairSummaryIndex({ apply: true });
 console.log(JSON.stringify({ mode: 'apply', memoryDir: store.memoryDir, before, ...result }, null, 2));

@@ -11,7 +11,7 @@ const entries = [
     context: 'session=a',
     summary: '确认使用全新的长期记忆系统',
     importance: 2,
-    content: '用户在 2026-11-01 确认：Demo工作区使用全新的长期记忆系统，旧数据不导入。',
+    content: '用户在 2026-11-01 确认：私人工作区使用全新的长期记忆系统，旧数据不导入。',
   },
   {
     id: 'mem-00000002',
@@ -19,7 +19,7 @@ const entries = [
     tags: ['偏好', '回复'],
     source: 'conversation',
     context: 'session=b',
-    summary: '用户喜欢简洁的短句式回复',
+    summary: '用户喜欢简洁的微信式回复',
     importance: 1,
     content: '用户明确说过日常回复保持 30～45 个汉字，不要动不动长篇大论。',
   },

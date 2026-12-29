@@ -45,7 +45,7 @@ function fakeAgent(cwd, id = 'session-1') {
         header: { cwd },
         deriveMessages: () => messages,
       },
-      model: { current: () => undefined },
+      model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
       inject(message) {
         injected.push(message);
         messages.push(message);
@@ -56,7 +56,7 @@ function fakeAgent(cwd, id = 'session-1') {
 
 test('顶层 context 没有 tools 时，工具必须通过 inject 延后注册且 apply 不抛错', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   const { mkdir } = await import('node:fs/promises');
   await mkdir(workspace, { recursive: true });
 
@@ -80,7 +80,7 @@ test('顶层 context 没有 tools 时，工具必须通过 inject 延后注册�
     globalMemoryDir: path.join(dir, 'global'),
   });
 
-  assert.equal(tools.size, 15, '十五个工具都应该注册成功');
+  assert.equal(tools.size, 20, '二十个工具都应该注册成功');
   assert.ok(tools.has('memory_update'));
   assert.ok(tools.has('memory_trace'));
   assert.ok(tools.has('memory_add'));
@@ -88,11 +88,17 @@ test('顶层 context 没有 tools 时，工具必须通过 inject 延后注册�
   assert.ok(tools.has('memory_recall'));
   assert.ok(tools.has('memory_core'));
   assert.ok(tools.has('memory_dream'));
+  // v2.1 新增：共同回忆录、深度记忆、分类体系、生命周期
+  assert.ok(tools.has('memory_memoir'));
+  assert.ok(tools.has('memory_deep'));
+  assert.ok(tools.has('memory_taxonomy'));
+  assert.ok(tools.has('memory_lifecycle'));
+  assert.ok(tools.has('memory_lookup'), 'v2.2 新增统一检索工具');
 });
 
 test('volatile 配置引用能转换为运行时配置', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   const { mkdir } = await import('node:fs/promises');
   await mkdir(workspace, { recursive: true });
   const { ctx, tools } = fakeContext();
@@ -113,12 +119,12 @@ test('volatile 配置引用能转换为运行时配置', async (t) => {
   const agent = fakeAgent(workspace);
   const status = JSON.parse(await tools.get('memory_status').definition.execute({}, { agent: agent.agent }));
   assert.equal(status.activeCount, 0);
-  assert.equal(status.contextBudget.source, 'unlimited');
+  assert.equal(status.contextBudget.source, 'fallback');
 });
 
 test('插件在真实 store 上注册工具、执行读写并隔离其他工作区', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   const { mkdir } = await import('node:fs/promises');
   await mkdir(workspace, { recursive: true });
   const { ctx, tools, handlers, liveAgents } = fakeContext();
@@ -135,15 +141,20 @@ test('插件在真实 store 上注册工具、执行读写并隔离其他工作�
     'memory_consolidate',
     'memory_core',
     'memory_curate',
+    'memory_deep',
     'memory_dream',
     'memory_forget',
     'memory_history',
+    'memory_lifecycle',
+    'memory_lookup',
+    'memory_memoir',
     'memory_recall',
     'memory_restore',
     'memory_revert',
     'memory_search',
     'memory_status',
     'memory_summary_rollback',
+    'memory_taxonomy',
     'memory_trace',
     'memory_update',
   ]);
@@ -159,7 +170,7 @@ test('插件在真实 store 上注册工具、执行读写并隔离其他工作�
 
   const addTool = tools.get('memory_add').definition;
   const added = await addTool.execute({
-    content: '2026-11-05，用户完成了Demo工作区插件集成测试。',
+    content: '2026-11-05，用户完成了私人工作区插件集成测试。',
     summary: '完成插件集成测试',
     tags: '测试,插件',
     source: 'test',
@@ -179,8 +190,8 @@ test('插件在真实 store 上注册工具、执行读写并隔离其他工作�
   const status = JSON.parse(await tools.get('memory_status').definition.execute({}, { agent: inside.agent }));
   assert.equal(status.activeCount, 1);
   assert.equal(status.memoryDir, path.join(dir, 'memories'));
-  assert.equal(status.contextBudget.source, 'unlimited');
-  assert.equal(status.contextBudget.tokens, null); // JSON 序列化 Infinity 为 null
+  assert.equal(status.contextBudget.source, 'fallback');
+  assert.equal(status.contextBudget.tokens, 8192);
 
   const search = await tools.get('memory_search').definition.execute({
     query: '集成测试',

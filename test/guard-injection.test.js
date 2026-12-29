@@ -40,7 +40,7 @@ function makeAgent(cwd, header = {}) {
         header: { cwd, ...header },
         deriveMessages: () => messages,
       },
-      model: { current: () => undefined },
+      model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
       inject(message) { messages.push(message); },
     },
   };
@@ -48,7 +48,7 @@ function makeAgent(cwd, header = {}) {
 
 async function setup(t, config = {}) {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const made = makeAgent(workspace);
   const agent = made.agent;

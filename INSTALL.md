@@ -1,279 +1,228 @@
 # 安装与复现
 
-三种装法：A 装进已有 DSH（最常见）、B 从零复现一个隔离环境（评测/开发）、D 只跑测试不装。C 节介绍自动整理配置。
+本包按生产环境 2.4.0-2c4.0 的完整功能制作。默认安装**不裁剪功能、不跳过向量运行环境**：
 
-前置：
+- 插件源码与 Node 依赖（`pnpm install --frozen-lockfile`）；
+- 当前生产生效的完整配置（`curate`、Dreaming、Deep、检索、向量等按生产配置启用；实验性 `assistedEnabled` 保持关闭）；
+- Python 3.12.8 embeddable、embedding worker、固定版本且带 SHA-256 的 Python 依赖；
+- BGE-M3 ONNX INT8 模型（下载 + 完整性校验，或指定已有模型目录离线安装）。
 
-- DeepSeek Harness（Web 或 Desktop profile），`dsh --version` 能用；
-- Node ≥ 22（插件用 `import.meta.dirname`、`node --test`）；
-- 一个**专用**的私人工作区目录（记忆只在这个目录内生效）。
+## 1. 前置条件
 
----
-
-## A. 装进已有 DSH profile
-
-### A1. 找到 profile
-
-```powershell
-dsh --dump-config | Select-String 'profile'
-# 或直接看目录
-Get-ChildItem "$env:USERPROFILE\.dsh\profiles"
-```
-
-典型：`%USERPROFILE%\.dsh\profiles\desktop\`。
-
-### A2. 把包放进 profile
-
-```powershell
-$repo   = "X:\path\to\dsh-memory-feiyu"          # 你 clone 下来的目录
-$profile = "$env:USERPROFILE\.dsh\profiles\desktop"
-
-New-Item -ItemType Directory -Force "$profile\node_modules" | Out-Null
-Copy-Item $repo "$profile\node_modules\dsh-memory-feiyu" -Recurse -Force
-Remove-Item "$profile\node_modules\dsh-memory-feiyu\node_modules" -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item "$profile\node_modules\dsh-memory-feiyu\screenshots" -Recurse -Force -ErrorAction SilentlyContinue
-```
-
-> `node_modules` 与 `screenshots` 不必进 profile：前者由 DSH 的依赖树提供，后者只是文档资产。
-
-### A3. 声明为 bundle
-
-编辑 `$profile\package.json`，把插件加进 `dsh.profile.bundles`：
-
-```json
-{
-  "name": "dsh-profile-desktop",
-  "private": true,
-  "dsh": {
-    "profile": {
-      "bundles": [
-        "@deepseek-ai/dsh-base",
-        "@deepseek-ai/dsh-web-app",
-        "dsh-memory-feiyu"
-      ]
-    }
-  }
-}
-```
-
-### A4. 配置路径（必须改）
-
-编辑 `$profile\cordis.patch.yml`，找到 `dsh-memory-feiyu` 条目，改这三个值：
-
-```yaml
-- id: dsh-memory-feiyu
-  name: dsh-memory-feiyu
-  config:
-    privateWorkspace: 'C:\demo\workspace'
-    memoryDir: 'C:\demo\workspace\.dsh\memories-feiyu'
-    globalMemoryDir: 'C:\demo\workspace\.dsh\memories-feiyu\global'
-```
-
-- 三项都必须是**绝对路径**；
-- `privateWorkspace` 之外的会话读不到也写不了记忆；
-- `globalMemoryDir: ''` 表示不用全局摘要；
-- 其余预算字段可以先用默认值，见 [configuration.md](docs/configuration.md)。
-
-### A5. 重启并验收
-
-```powershell
-dsh --profile desktop          # 或重启 DSH Desktop
-```
-
-打开 `设置 → 记忆`，应看到「记忆库状态」卡片。若显示“当前会话不属于该工作区”，
-说明当前会话的 cwd 不在 `privateWorkspace` 里——在新工作区目录里开一个新会话即可。
-
-验收清单：
-
-- [ ] 总览卡片显示短期 / 冷库 / 长期 / 浮动核心数字；
-- [ ] 会话里让模型调一次 `memory_status`，返回 JSON；
-- [ ] `memory_add` 写入一条，`raw_memories.md` 出现新块；
-- [ ] 写入 `api_key = sk-xxxx` 会被拒绝（秘密检测）；
-- [ ] 在别的工作区会话里调用工具会被拒绝。
-
----
-
-## B. 从零复现一个隔离环境（评测 / 开发）
-
-完全不碰你的日常 profile 与记忆。
-
-```powershell
-# 1. 独立 DSH_HOME
-$env:DSH_HOME = "X:\lab\feiyu-home"
-New-Item -ItemType Directory -Force "$env:DSH_HOME\profiles\demo" | Out-Null
-
-# 2. profile 清单：把插件作为本地 link
-@'
-{
-  "name": "dsh-profile-demo",
-  "private": true,
-  "dependencies": { "dsh-memory-feiyu": "link:X:/path/to/dsh-memory-feiyu" },
-  "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-memory-feiyu"] } }
-}
-'@ | Set-Content "$env:DSH_HOME\profiles\demo\package.json" -Encoding utf8
-
-# 3. cordis.yml 留空入口
-'[]' | Set-Content "$env:DSH_HOME\profiles\demo\cordis.yml" -Encoding utf8
-
-# 4. 配置指向演示记忆库
-#    privateWorkspace = <仓库>\examples\demo-memory 的上一级约定目录，
-#    或复制一份演示库到独立工作区使用（见 examples/config.example.yml）
-
-# 5. 建软链并启动
-cmd /c mklink /J "$env:DSH_HOME\profiles\demo\node_modules\dsh-memory-feiyu" "X:\path\to\dsh-memory-feiyu"
-dsh --profile demo --port 51320 --no-open
-```
-
-打开终端里打印的 `http://127.0.0.1:51320/?token=…`，进 `设置 → 记忆`。
-
-> 注意：`dsh --profile demo --port …` 里**不要**再写 `web`。`web` 是内置 profile 名，
-> 自定义 profile 的应用形态由 `dsh.profile.bundles` 决定。
-
-如果工作区列表是空的或指向别的目录，改 `$env:DSH_HOME\storages\workspace.json`
-里 `tables.workspaces.*.path` 为你的演示工作区，再重启。
-
----
-
-## C. 启用自动整理：Curator → 长期合成 → Dreaming
-
-随包默认配置是**保守档**：`curatorEnabled: false`、`longTermMode: 'off'`、
-`dreamingEnabled: true`。Curator 自动整理与长期自动合成默认关闭，但 Dreaming 仍会在模型路由可用、满足阈值时维护浮动核心：默认启动延迟 90 秒，每 30 分钟检查一次，24 小时为间隔触发条件之一（不是固定每日执行）。若只想观察短期记忆与注入，请按下方第一步显式关闭 Dreaming。
-
-建议逐步启用，每步都能停下来观察。
-
-### C0. 前置：确认模型路由可用
-
-Curator 与 Dreaming 都走 DSH 的模型路由（`ctx.llm`）。模型没配好时的典型表现是
-`journal.jsonl` 里出现 `dreaming-run` 失败，设置页「Dreaming」运行记录显示
-`failed — Curator LLM 返回空文本`。先在会话里确认模型能正常回话，再开自动整理。
-
-### C1. 第一步：只观察（推荐配置，建议先跑 1～2 天）
-
-```yaml
-curatorEnabled: false      # 不自动整理
-longTermMode: 'off'        # 不自动写长期记忆
-dreamingEnabled: false     # 先关，避免没模型时反复失败
-```
-
-此时只验证：`memory_add` 能写、索引能注入、设置页能编辑/删除/回滚。
-
-### C2. 第二步：打开 Curator，但长期记忆只出预览
-
-```yaml
-curatorEnabled: true
-longTermMode: 'preview'    # 生成长期记忆但不落盘
-curatorThresholdTurns: 20  # 工作区未整理回合达到 20 轮触发
-curatorRunsPerHour: 3      # 每小时最多 3 次，防风暴
-curatorStartupDelayMs: 60000
-curatorDurabilityGate: true
-```
-
-要点：
-
-- 触发是**工作区级**统计：该 `privateWorkspace` 下所有根会话的未整理完整回合累加，达到阈值即触发；
-  新建 / 结束会话也会检查一次；子代理与 fork 不累计。
-- **首次启用默认只建立游标**：已有会话的游标直接推进到最后一个完整回合，不重放历史。
-  想回填历史就显式设 `curatorBackfill: true`（一次性，跑完可以改回 `false`）。
-- 怎么看有没有生效：`journal.jsonl` 出现 `curator-run` / `extract` 事件；
-  设置页「记忆库状态」的“记忆整理”一行会显示待整理轮数；长期记忆文件**不应变化**（preview 档）。
-
-### C3. 第三步：允许写长期记忆
-
-```yaml
-longTermMode: 'apply'
-```
-
-- 每次写入前会把当前版本归档进 `summary_history/`，可随时 `memory_summary_rollback` 回滚；
-- 输出被 `max-tokens` 截断时会自动延长重试，仍截断就不写入（不会留半截长期记忆）；
-- 想冻结自动演化：设置页把「自动演化长期记忆」关掉，或 `autoSummary: false`，
-  此后只有 `memory_consolidate` 能改。
-
-### C4. 打开 Dreaming（浮动核心 + 重要经历提名）
-
-```yaml
-dreamingEnabled: true
-dreamingIntervalHours: 24
-dreamingMinNewMemories: 6
-dreamingHeatThreshold: 3
-dreamingRunsPerDay: 2
-dreamingStartupDelayMs: 90000   # 开机别急着跑
-```
-
-触发条件（满足其一，并通过冷却与每日次数检查）：距上次运行达到间隔且有记忆、热度或核心数量变化；短期记忆变化达到 6 条；有效命中热度变化达到 3 条。
-首次启用只建基线，不回溯历史。
-
-Dreaming 的产出是**浮动核心记忆**（≤10 条）与“重要经历提名”。落盘前会写
-`dream/<runId>/` 快照（含 sha256 清单）；提交用核心状态指纹 CAS，
-提交时发现核心被你改过就整次放弃。回滚会拒绝复活已删内容或改写固定条目。
-
-### C5. 不想等自动触发时，手动跑一次
-
-| 目的 | 工具调用 |
+| 项目 | 要求 |
 |---|---|
-| 看当前预算与待整理量 | `memory_status` |
-| 手动跑一次短期抽取 + 长期合成 | `memory_curate`（按预算返回材料）→ `memory_consolidate`（显式写入） |
-| 手动跑一次 Dreaming | `memory_dream`（`action=run`，可 `force=true`） |
-| 看某次 Dreaming 结果并回滚 | `memory_dream`（`action=status` / `action=revert`（回滚时传入 `runId`）） |
-| 回滚长期记忆到历史版本 | `memory_summary_rollback`（`version` 取 `summary_history` 里的编号） |
+| 操作系统 | Windows 10/11 x64（RC3 实测 Windows + Windows PowerShell 5.1） |
+| DeepSeek Harness | 已安装，目标 profile 已存在 |
+| Node.js | ≥ 22；RC3 实测 Node 26.15.1。DSH 自身对 Node 的要求更高时以 DSH 为准 |
+| pnpm | 12.x（RC3 实测 12.30.1） |
+| 磁盘 | 约 1.1 GB（Python、依赖、模型与临时下载缓存） |
+| 网络 | 首次安装需要下载 Python、wheel 和模型；支持模型/Wheel 离线安装 |
 
-设置页也能做同样的事：「Dreaming」区块有“立即运行（可忽略间隔）”和每次运行的“回滚”按钮。
+目标 profile 不存在时，先用 DSH 初始化一个（或在 DSH Desktop 中启动过一次）：
 
-### C6. 启用后的自检清单
+```powershell
+$env:DSH_HOME = "$env:USERPROFILE\.dsh"
+dsh --profile memory-demo --from-default-profile web --help
+```
 
-- [ ] `journal.jsonl` 里能看到 `curator-run`、`summary`、`dreaming-run` 三种事件；
-- [ ] `memory_summary.md` 分区符合预期（对方是谁 / 我们怎么相处 / 对方在意什么 / 长期关注的领域 / …）；
-- [ ] `summary_history/` 出现新版本，`index.json` 的 `maxVersion` 递增且无 `mismatched`；
-- [ ] `floating_core.md` 条目都带 ≥2 个 `sources`，且来源 ID 在 `raw_memories.md` 或 `archive/` 里存在；
-- [ ] 设置页「Dreaming」运行记录不是连续 `failed`；
-- [ ] 故意写一条 `api_key = sk-xxxx` 会被拒绝（说明秘密检测仍生效）。
+`desktop` 是 DSH Desktop 自带 profile；命令行用户可把 `-Profile` 换成自己的 profile 名。
 
-### C7. 常见坑
+## 2. 获取源码
+
+```powershell
+git clone https://github.com/hermit32/dsh-long-term-memory.git C:\dsh-memory-feiyu
+cd C:\dsh-memory-feiyu
+```
+
+也可以下载 GitHub 源码 ZIP，解压后进入包含 `package.json` 和 `install` 的目录。
+
+## 3. 一键完整安装
+
+在仓库根目录执行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install\install.ps1 `
+  -Workspace "C:\memory-workspace" `
+  -Profile desktop
+```
+
+安装器默认执行以下步骤：
+
+1. 校验 Node 与 pnpm；
+2. 在插件目录执行 `pnpm install --frozen-lockfile`；
+3. 将插件以 `link:` 方式注册到 profile，并把 `dsh-memory-feiyu` 加入 `dsh.profile.bundles`；
+4. 全新安装时用 `install/config.template.yml` 写入完整配置（路径为用户传入值）；升级/重装时默认保留已有配置与路径，只补齐缺失的新配置键；
+5. 写入 profile 前自动生成配置回滚副本；后续失败时会尝试通过校验后恢复原配置；
+6. 在 profile 执行 `pnpm install --no-frozen-lockfile`；
+7. 运行 `install/install-embedding.ps1`：Python、pip、依赖、worker、模型、运行时自检。
+
+安装完成后需要**重启 DSH**，再打开 `设置 → 记忆`。第一次启用 Curator 只建立基线，不自动回填历史。
+
+### 安装器参数
+
+| 参数 | 说明 |
+|---|---|
+| `-Workspace` | 必填。私人工作区绝对路径，也是 `privateWorkspace` |
+| `-Profile` | 目标 DSH profile，默认 `desktop` |
+| `-DshHome` | DSH 数据目录，默认 `$env:DSH_HOME` 或 `%USERPROFILE%\.dsh` |
+| `-PluginDir` | 插件源码目录，默认安装脚本上一级（仓库根） |
+| `-MemoryDir` / `-GlobalMemoryDir` | 可选：显式指定记忆目录 / 全局摘要目录；默认 `<Workspace>\.dsh\memories-feiyu` 与其中的 `global` |
+| `-KeepExistingPaths` | 升级时工作区/记忆路径冲突，保留现有路径并继续补齐缺失配置键 |
+| `-ConfirmOverwrite` | 升级时展示完整配置差异后，按模板覆盖本插件配置（可同时指定新的路径参数）；未确认不会静默覆盖 |
+| `-ModelDir` | 已有本地模型目录；指定后不下载模型，只做校验和复制 |
+| `-WheelDir` | 已有 Python wheel 目录；指定后不下载 wheel |
+| `-SkipEmbedding` | 跳过向量运行环境（仅用于调试；不是完整安装） |
+| `-SkipNodeDeps` / `-SkipProfileDeps` | 跳过对应 pnpm 步骤（仅用于已手动处理依赖的情况） |
+
+## 4. 离线安装模型 / Python 依赖
+
+### 4.1 只离线安装模型
+
+准备一个包含以下 5 个文件的目录：
+
+```text
+bge-m3-onnx-int8/
+  model_int8.onnx
+  tokenizer.json
+  config.json
+  tokenizer_config.json
+  special_tokens_map.json
+```
+
+然后执行：
+
+```powershell
+.\install\install.ps1 -Workspace "C:\memory-workspace" -Profile desktop `
+  -ModelDir "D:\models\bge-m3-onnx-int8"
+```
+
+安装器会按 `install/model-manifest.json` 校验每个文件的 SHA-256 与字节数，再复制到插件目录的 `models\embedding\bge-m3-onnx-int8`。校验失败立即停止。
+
+### 4.2 同时离线安装 Python 依赖
+
+`install/wheel-manifest.json` 列出 25 个 wheel（含 pip）的来源、版本与 SHA-256。先用有网机器下载这些文件，放到同一目录，再执行：
+
+```powershell
+.\install\install.ps1 -Workspace "C:\memory-workspace" -Profile desktop `
+  -ModelDir "D:\models\bge-m3-onnx-int8" `
+  -WheelDir "D:\wheels"
+```
+
+## 5. 安装内容与落盘位置
+
+```text
+<PLUGIN_DIR>/
+  node_modules/                         Node 依赖（由 pnpm 生成，不进发布 ZIP）
+  runtime/embedding/python/             Python 3.12.8 embeddable
+  runtime/embedding/venv/Lib/site-packages/  Python 依赖
+  runtime/embedding/worker/embed_worker.py   embedding worker
+  models/embedding/bge-m3-onnx-int8/    模型文件
+```
+
+```text
+<WORKSPACE>/
+  .dsh/memories-feiyu/                  记忆目录（安装器不创建、不写入；插件首次运行时按需初始化）
+```
+
+profile 侧修改：
+
+```text
+<DSH_HOME>/profiles/<PROFILE>/package.json       依赖 + bundles
+<DSH_HOME>/profiles/<PROFILE>/cordis.patch.yml   完整 dsh-memory-feiyu 配置
+```
+
+安装器不会复制生产记忆，不会执行历史重建、迁移、深度回填或部署脚本，不会调用真实付费模型。
+
+## 6. 验证
+
+### 6.1 向量运行时
+
+```powershell
+node .\install\verify-embedding.mjs
+```
+
+默认读取插件根目录下的 `runtime/embedding` 与 `models/embedding/bge-m3-onnx-int8`，执行 health / info / 单条 embed / shutdown，期望 `ok: true`、维度 1024、向量 L2 范数约为 1。
+
+### 6.2 DSH 内验收
+
+1. 重启 DSH，确认启动日志没有 `dsh-memory-feiyu ... failed to import` 或 `failed to activate`；
+2. 打开 `设置 → 记忆`，确认出现记忆总览；
+3. 在 `privateWorkspace` 中新建一个会话，让模型调用 `memory_status`，应返回 JSON；
+4. 调用一次 `memory_add` 写入虚构测试事实，再在设置页确认可见；
+5. 在 `privateWorkspace` 之外的工作区新建会话，调用记忆工具应被拒绝；
+6. 在任意工作区写入 `api_key = sk-xxxx` 的样式，应被秘密检测拒绝。
+
+> 测试与验收请只使用虚构数据，或独立的实验室 profile/工作区。不要用真实私人记忆做安装验收。
+
+## 7. 更新 / 重装
+
+再次运行同一个安装命令即可：
+
+- 依赖按锁文件安装；
+- profile 中只处理本插件条目，其他 profile 配置保留；YAML 由解析器按条目结构识别（引号、行内注释、BOM、键顺序均可），保留其他插件配置、注释与用户自定义值；解析失败或出现重复/嵌套条目时停止，不追加新条目；
+- **默认保留已有配置、自定义参数与已有工作区/记忆路径**，只补齐模板中缺失的新配置键；
+- 模型和 Python 文件已存在且校验通过时跳过；校验不通过时默认报错，确认可覆盖后再加 `install-embedding.ps1 -ForceDownload`；
+- 每次安装都会在 `<PROFILE>\.memory-install-backups\` 下创建全新备份（`package.json` / `cordis.patch.yml` / `pnpm-lock.yaml`）；写入后任一步骤失败会尝试恢复原 profile 配置及锁文件；
+- 恢复前校验备份完整性与 SHA-256、所属 profile、安装标识，以及目标文件是否被外部修改；校验失败则拒绝恢复并保留备份。备份目录不存在或校验失败时恢复命令返回非零退出码；
+- 手动恢复：`node install\configure-profile.mjs --restore --profile-dir <PROFILE> --backup-dir <BACKUP>`（可加 `--install-id <ID>` 进一步限定本次安装的备份）。
+
+### 工作区 / 记忆路径冲突
+
+若现有 `privateWorkspace` / `memoryDir` / `globalMemoryDir` 与传入参数不一致，安装器默认**停止且不写任何文件**，并列出差异。选择其一：
+
+```powershell
+# 1) 保留现有路径，继续补齐缺失配置
+.\install\install.ps1 -Workspace "C:\new-place" -Profile desktop -KeepExistingPaths
+
+# 2) 展示完整差异后按模板覆盖本插件配置（同时显式给出新的工作区与记忆路径）
+.\install\install.ps1 -Workspace "C:\new-place" -Profile desktop `
+  -MemoryDir "D:\new-memories" -GlobalMemoryDir "D:\new-memories\global" `
+  -ConfirmOverwrite
+```
+
+安装器**不会迁移、合并、清空或删除任何已有记忆**；改变工作区但未显式给出新 `-MemoryDir` 时会停止。覆盖确认使用专用参数 `-ConfirmOverwrite`，展示完整差异后一次性确认。
+
+更新前仍建议自行备份 `memoryDir`；本包不执行生产备份或历史迁移。
+
+## 8. 常见问题
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| Curator 一直不触发 | 累计不到 20 轮；或全是子代理会话 | 降低 `curatorThresholdTurns`，或在根会话里多聊几轮 |
-| 首次启用后历史对话没进记忆 | 只建游标，不回填（设计如此） | 需要历史就设 `curatorBackfill: true` 跑一次 |
-| 长期记忆不更新 | `longTermMode: off`；或 `autoSummary: false` | 改 `apply` / 恢复自动演化 |
-| Dreaming 连续失败 | 模型路由不可用 / 输出不是合法 JSON | 先修模型；Dreaming 有格式重试与修复提示，仍失败会保留旧状态 |
-| 浮动核心被拒 | 来源 <2 条、与长期记忆重合、或命中质量闸门 | 看错误里给出的 `CORE_*` 代码 |
-| 回滚被拒 | 目标版本引用了已删除记忆，或快照会复活已删核心 | 接受现状，或先 `memory_restore` 再回滚 |
+| 启动日志 `Cannot find package '@deepseek-ai/schemastery'` | 插件目录未执行 pnpm install | 在插件目录运行 `pnpm install --frozen-lockfile` |
+| profile 启动报 YAML 解析错误 | `cordis.patch.yml` 里存在旧 `[]` 或重复的本插件条目 | 用 `install/configure-profile.mjs` 重新写入，或按 `INSTALL_FOR_DSH.md` 检查 |
+| 设置页当前工作区禁用 | 会话 cwd 不在 `privateWorkspace` 内 | 在工作区内新建根会话 |
+| 向量不可用 | Python/wheel/模型缺失或校验失败 | 重新运行 `install/install-embedding.ps1`，查看 `verify-embedding.mjs` 输出 |
+| Curator 不触发 | 未整理回合不足 20 或全是子代理/fork | 使用根会话；或按 `longTermMode` / `curatorThresholdTurns` 调整 |
+| 首次启用后历史没有进入记忆 | 只建立新游标，不回填（设计如此） | 需要时显式设置 `curatorBackfill: true` 或运行维护脚本（高风险，不在安装中自动执行） |
 
----
+## 9. 手动步骤（供审查/排障）
 
-## D. 只跑测试
-
-```powershell
-# 一次性：把 DSH 自带的依赖链接进来（@deepseek-ai/schemastery 由 DSH 分发）
-node scripts/link-runtime-deps.mjs --from "X:\path\to\dsh\node_modules"
-
-node --test
-node tests/privacy-scan.mjs .
-node tests/check-package.mjs
-node scripts/build-prompt-doc.mjs      # 改过提示词后重新生成 docs/prompts.md
-```
-
-期望：`tests 285 / pass 285 / fail 0`（Node 24 上实测）。
-
----
-
-## 故障排查
-
-| 现象 | 原因 | 处理 |
-|---|---|---|
-| 启动报 `privateWorkspace 必填` | 配置没合并进去（cordis.patch.yml 没被 profile 读到） | 确认 `dsh.profile.bundles` 含 `dsh-memory-feiyu`，且 patch 的 `id` 一致 |
-| `privateWorkspace 必须是绝对路径` | 用了相对路径或 `~` | 写完整盘符路径 |
-| 设置页显示「不属于该工作区」 | 当前会话 cwd 不在 privateWorkspace 内 | 在该目录开新会话；或在「记忆设置」里核对路径 |
-| 设置页只读 | Host 认证不可用（非本机 / 认证服务缺失） | 从本机浏览器打开 DSH；这是 fail-closed 的预期行为 |
-| 工具调用报「只允许根会话」 | 在子代理 / fork 里调用 | 根会话里调用 |
-| 长期记忆不更新 | `longTermMode: off` 或 Curator 未达 20 轮阈值 | 改 `apply`，或手动 `memory_consolidate` |
-| `summary_history 索引不一致` | 手改过版本文件 | `node scripts/repair-summary-index.mjs <memoryDir> --apply` |
-| `node --test` 报找不到 schemastery | 没链接运行时依赖 | `node scripts/link-runtime-deps.mjs --from …` |
-
-## 卸载
+安装器的等价手动流程：
 
 ```powershell
-# 1. 从 profile 的 dsh.profile.bundles 里删掉 "dsh-memory-feiyu"
-# 2. 删包目录
-Remove-Item "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-memory-feiyu" -Recurse -Force
-# 3. 记忆库不会自动删除——要保留就备份，要清掉就删 memoryDir
+# 1. 插件依赖
+pnpm install --frozen-lockfile
+
+# 2. 写入 profile（以示例路径为例）
+node .\install\configure-profile.mjs `
+  --profile-dir "$env:USERPROFILE\.dsh\profiles\desktop" `
+  --plugin-dir (Get-Location) `
+  --workspace "C:\memory-workspace" `
+  --memory-dir "C:\memory-workspace\.dsh\memories-feiyu" `
+  --global-memory-dir "C:\memory-workspace\.dsh\memories-feiyu\global"
+
+# 3. profile 依赖
+pnpm --dir "$env:USERPROFILE\.dsh\profiles\desktop" install --no-frozen-lockfile
+
+# 4. 向量运行环境（默认在线；加 -ModelDir / -WheelDir 可离线）
+.\install\install-embedding.ps1 -PluginDir (Get-Location)
+
+# 5. 校验
+node .\install\verify-embedding.mjs
 ```
+
+`scripts/` 下的历史重建、迁移、回填、评估、部署脚本均为手动工具，安装器不会调用。它们的使用风险和参数见各自文件头与 `DISASTER_RECOVERY.md`。
+
+### 安装期间的保护范围
+
+遇到 YAML 别名或合并键时，安装器会停止，避免重复注册插件。请在副本中展开后再安装。安装期间请关闭会改写 profile 的程序，不要同时运行多个安装器。系统只接受已登记的配置状态，并检查 pnpm 生成的锁文件中本插件的链接声明。无法确认时保留备份，停止自动恢复。详见 [验证边界](STATUS.md)。

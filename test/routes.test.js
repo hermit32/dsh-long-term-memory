@@ -79,7 +79,7 @@ function fakeResponse() {
 
 async function setup(t, options = {}) {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const { ctx, tools, routes } = fakeContext(options);
   await apply(ctx, {
@@ -90,7 +90,7 @@ async function setup(t, options = {}) {
   });
   const agent = {
     session: { id: 'session-1', header: { cwd: workspace }, deriveMessages: () => [] },
-    model: { current: () => undefined },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inject() {},
   };
   const call = (name, args) => tools.get(name).definition.execute(args, { agent });

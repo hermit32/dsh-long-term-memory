@@ -18,12 +18,12 @@ function sessionEvents() {
 
 test('memory_trace 分层校验：哈希、会话、坐标、正文支持分开报告', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const tools = new Map();
   const agent = {
     session: { id: 'session-root', header: { cwd: workspace }, deriveMessages: () => [] },
-    model: { current: () => undefined },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inject() {},
   };
   const sessionQuery = {
@@ -75,12 +75,12 @@ test('memory_trace 分层校验：哈希、会话、坐标、正文支持分开�
 
 test('坐标不匹配时 memory_trace 不把整条记忆标为 source-verified', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const tools = new Map();
   const agent = {
     session: { id: 'session-root', header: { cwd: workspace }, deriveMessages: () => [] },
-    model: { current: () => undefined },
+    model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
     inject() {},
   };
   const sessionQuery = {

@@ -18,7 +18,7 @@ function pathJoin(dir) {
 
 test('冷库不参与默认搜索，只有显式包含或按需回忆才能看到', async (t) => {
   const { store } = await setup(t);
-  const first = await store.add({ content: '旧偏好：默认看离线模式', summary: '离线模式偏好', tags: ['偏好'] });
+  const first = await store.add({ content: '旧偏好：先看工具清单', summary: '工具清单偏好', tags: ['旧书目录'] });
   await store.add({ content: '新记忆：另一件事', summary: '另一件事', tags: ['其他'] });
 
   const archived = await store.listArchived();
@@ -26,9 +26,9 @@ test('冷库不参与默认搜索，只有显式包含或按需回忆才能看�
   assert.equal(archived[0].id, first.id);
   assert.ok(archived[0].archivedAt, '归档时间应被记录');
 
-  const plain = await store.search('离线模式');
+  const plain = await store.search('工具清单');
   assert.equal(plain.length, 0, '默认搜索不应命中冷库');
-  const withArchive = await store.search('离线模式', { includeArchived: true });
+  const withArchive = await store.search('工具清单', { includeArchived: true });
   assert.equal(withArchive.length, 1);
   assert.equal(withArchive[0].id, first.id);
 });
@@ -107,7 +107,7 @@ test('注入快照只用活动记忆：冷库不会出现在索引里', async (t
     workspaceSummary: '',
     entries: active,
     contextWindow: 200000,
-    config: { privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.equal(snapshot.text.includes('冷库内容'), false);
   assert.equal(snapshot.text.includes(archivedEntry.id), false);
@@ -117,7 +117,7 @@ test('注入快照只用活动记忆：冷库不会出现在索引里', async (t
 test('自动整理扫描只看活跃记忆，冷库不进入 Curator 批次', async () => {
   const batches = planCurationBatches([
     {
-      header: { id: 'session-1', cwd: 'C:\\demo\\workspace', createdAt: 1 },
+      header: { id: 'session-1', cwd: 'C:\\memory-workspace', createdAt: 1 },
       events: [
         { seq: 1, type: 'turn/start', data: { turn: 1 } },
         { seq: 2, type: 'user/message', data: { turn: 1, content: [{ type: 'text', text: '你好' }] } },

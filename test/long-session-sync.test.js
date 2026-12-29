@@ -35,7 +35,7 @@ function makeAgent(workspace) {
     messages,
     agent: {
       session: { id: 'session-long', header: { cwd: workspace }, deriveMessages: () => messages },
-      model: { current: () => undefined },
+      model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
       inject(message) { messages.push(message); },
     },
   };
@@ -45,7 +45,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test('30 轮长会话持续同步，不设完整快照/更新累计上限', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const made = makeAgent(workspace);
   const { ctx, tools, handlers } = fakeContext(made.agent);

@@ -11,7 +11,7 @@ import {
 function snapshot(extra = {}) {
   return buildSnapshot({
     globalSummary: '全局：用户使用简体中文。',
-    workspaceSummary: '工作区：记忆系统。',
+    workspaceSummary: '工作区：长期记忆系统。',
     entries: [{
       id: 'mem-00000001',
       createdAt: '2026-11-05T23:10:00+08:00',
@@ -24,7 +24,7 @@ function snapshot(extra = {}) {
       ...extra,
     }],
     contextWindow: 128000,
-    config: { privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
 }
 
@@ -34,7 +34,7 @@ test('新会话首次注入包含摘要、完整索引和检索规则', () => {
     '## 全局摘要',
     '全局：用户使用简体中文。',
     '## 长期记忆',
-    '工作区：记忆系统。',
+    '工作区：长期记忆系统。',
     '## 短期记忆索引',
     'mem-00000001',
     '## 索引使用规则',

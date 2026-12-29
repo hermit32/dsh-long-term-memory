@@ -24,7 +24,7 @@ test('精简更新严格受字节/条目预算限制并保留最新条目', () =
     maxTokens: 600,
     summaryMaxBytes: 900,
     recentEntries: 50,
-    config: { privateWorkspace: 'C:/demo/workspace' },
+    config: { privateWorkspace: 'C:/memory-workspace' },
   });
   assert.ok(digest.totalBytes <= 2200);
   assert.ok(digest.totalTokens <= 600);

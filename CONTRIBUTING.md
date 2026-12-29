@@ -3,13 +3,13 @@
 ## 环境
 
 ```powershell
-node scripts/link-runtime-deps.mjs --from "X:\path\to\dsh\node_modules"
+pnpm install --frozen-lockfile
 node --test
 ```
 
 ## 改动前请先读
 
-1. [ARCHITECTURE.md](ARCHITECTURE.md) 第 3 节「关键不变量」——任何触及存储、删除、注入的改动都必须守住这些不变量；
+1. [ARCHITECTURE.md](ARCHITECTURE.md) 中的数据保护规则——任何触及存储、删除、注入的改动都必须守住这些不变量；
 2. [docs/prompts.md](docs/prompts.md)——提示词是产品行为的一部分，改措辞等于改行为；
 3. [docs/data-format.md](docs/data-format.md)——文件格式是向后兼容契约，改格式必须带迁移。
 

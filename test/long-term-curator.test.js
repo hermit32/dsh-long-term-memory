@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { MemoryStore } from '../lib/store.js';
-import { buildLongTermInput, CuratorService, hideLongTermCitations, isProfileCandidate, LONG_TERM_SYSTEM_PROMPT } from '../lib/curator.js';
+import { buildLongTermInput, CuratorService, hideLongTermCitations, isProfileCandidate, LONG_TERM_SYSTEM_PROMPT, PROFILE_PROMPT_VERSION } from '../lib/curator.js';
 import { makeTempDir, sequenceIds, fixedNow } from './helpers.js';
 
-const WORKSPACE = 'C:\\demo\\workspace';
+const WORKSPACE = 'C:\\memory-workspace';
 
 function makeSession(id, turns, base = 1_700_000_000_000) {
   const events = [];
@@ -32,7 +32,7 @@ function makeSession(id, turns, base = 1_700_000_000_000) {
 
 async function setup(t) {
   const dir = await makeTempDir(t);
-  await mkdir(path.join(dir, 'Demo'), { recursive: true });
+  await mkdir(path.join(dir, '阿澈'), { recursive: true });
   const store = new MemoryStore({
     memoryDir: path.join(dir, 'memories'),
     idFactory: sequenceIds(),
@@ -51,9 +51,9 @@ test('长期合成只喂人物候选，并隐藏正文里的记忆编号', () =>
   };
   const preference = {
     id: 'mem-22222222',
-    summary: '用户喜欢慢一点的钢琴曲',
-    content: '用户偏好慢、留白、钢琴为主的音乐。',
-    tags: ['偏好', '音乐'],
+    summary: '用户喜欢浅木色和黄铜小件',
+    content: '用户偏好浅木色、黄铜小件和旧纸气味。',
+    tags: ['偏好', '手工'],
   };
   assert.equal(isProfileCandidate(environment), false);
   assert.equal(isProfileCandidate(preference), true);
@@ -68,16 +68,18 @@ test('长期合成只喂人物候选，并隐藏正文里的记忆编号', () =>
   assert.equal(input.changed, 1);
   assert.equal(input.catalog, 1);
   const visible = input.text.replace(/<!--[\s\S]*?-->/g, '');
-  assert.equal(visible.includes('pwsh'), false);
+  assert.match(visible, /本机没有 pwsh/, '当前长期记忆底稿按保留优先完整带入');
+  const changedSection = input.text.split('## 自上次综合后变更/新增的短期记忆（全文）')[1]?.split('## 其余 active 短期记忆目录')[0] ?? '';
+  assert.equal(changedSection.includes('pwsh'), false, '工具链条目不得作为人物候选进入变更段');
   assert.equal(visible.includes('mem-'), false);
-  assert.match(visible, /慢一点的钢琴曲/);
+  assert.match(visible, /浅木色、黄铜小件和旧纸气味/);
 
-  const hidden = hideLongTermCitations('- 用户喜欢钢琴曲 [mem-22222222]');
+  const hidden = hideLongTermCitations('- 用户喜欢旧书装订 [mem-22222222]');
   assert.match(hidden, /<!-- \[mem-22222222\] -->/);
   assert.equal(hidden.includes('[mem-22222222] -->'), true);
   assert.equal(hideLongTermCitations(hidden), hidden);
 
-  const multi = hideLongTermCitations('- 对方喜欢茶 [mem-11111111] [mem-22222222]');
+  const multi = hideLongTermCitations('- 用户喜欢茶 [mem-11111111] [mem-22222222]');
   assert.equal((multi.match(/<!--/g) ?? []).length, 1, '多个相邻引用应合并成一个注释，不能嵌套');
   assert.equal((multi.match(/-->/g) ?? []).length, 1);
   assert.equal(multi.includes('[mem-11111111] [mem-22222222]'), true);
@@ -98,7 +100,7 @@ test('引用格式化只动行末引用组：锁定块、行内注释、字面�
   assert.equal(hideLongTermCitations(freeComment), freeComment);
 
   // 正文里字面引用的编号不能被当成真引用挪走。
-  const quoted = '- 对方说原话是 "[mem-22222222]" 这样。';
+  const quoted = '- 用户说原话是 "[mem-22222222]" 这样。';
   assert.equal(hideLongTermCitations(quoted), quoted);
 
   // 已经是规范写法的行保持原样（幂等）。
@@ -112,13 +114,13 @@ test('引用格式化只动行末引用组：锁定块、行内注释、字面�
   assert.equal((merged.match(/-->/g) ?? []).length, 1);
 
   // 普通行不受影响。
-  assert.equal(hideLongTermCitations('## 对方是谁'), '## 对方是谁');
+  assert.equal(hideLongTermCitations('## 用户是谁'), '## 用户是谁');
 });
 
-test('长期提示词包含 11-20 版的人物档案标题与偏好分区', () => {
+test('长期提示词包含人物档案标题与长期关注领域分区', () => {
   assert.match(LONG_TERM_SYSTEM_PROMPT, /我记住的用户/);
   assert.match(LONG_TERM_SYSTEM_PROMPT, /长期关注的领域/);
-  assert.match(LONG_TERM_SYSTEM_PROMPT, /不要写工具参数或源码细节/);
+  assert.match(LONG_TERM_SYSTEM_PROMPT, /不要写实现源码或操作细节/);
 });
 
 test('首次启用默认只建立新游标，不回填历史对话', async (t) => {
@@ -133,7 +135,7 @@ test('首次启用默认只建立新游标，不回填历史对话', async (t) =
     store,
     sessionQuery,
     llm: { generate: async () => { calls += 1; return '{"operations":[],"needsConfirmation":[]}'; } },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: WORKSPACE,
     config: { curatorEnabled: true, curatorBackfill: false, longTermMode: 'off' },
   });
@@ -164,7 +166,7 @@ test('首次启用不会因为已有短期记忆立刻回填长期摘要', async
     store,
     sessionQuery: { async listSessions() { return []; }, async readSession() { throw new Error('no sessions'); } },
     llm: { async generate() { calls += 1; return '# 长期记忆\n\n- 新事实。[mem-00000002]'; } },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: WORKSPACE,
     config: {
       curatorEnabled: true,
@@ -218,7 +220,7 @@ test('Curator 第二阶段把模型 Markdown 写成长期记忆版本', async (t
         return '{"operations":[],"needsConfirmation":[]}';
       },
     },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: WORKSPACE,
     config: {
       curatorEnabled: true,
@@ -243,11 +245,12 @@ test('Curator 第二阶段把模型 Markdown 写成长期记忆版本', async (t
   assert.ok(curator.state.longTerm.sourceHash.length === 64);
   assert.equal(curator.state.longTerm.summaryHash, meta.hash);
 
+  assert.equal(PROFILE_PROMPT_VERSION, 3, '当前人物档案提示词版本');
   delete curator.state.longTerm.profileVersion;
   const migrated = await curator.runOnce('profile-migration');
   assert.equal(migrated.ok, true);
   assert.ok(longTermCalls >= 2, '人物档案版本变化应强制重写，即使短期 sourceHash 未变');
-  assert.equal(curator.state.longTerm.profileVersion, 2);
+  assert.equal(curator.state.longTerm.profileVersion, PROFILE_PROMPT_VERSION);
 });
 
 test('长期合成拒绝缺失锁定块和已删除引用，保留旧摘要', async (t) => {
@@ -264,7 +267,7 @@ test('长期合成拒绝缺失锁定块和已删除引用，保留旧摘要', as
     store,
     sessionQuery: { async listSessions() { return []; }, async readSession() { throw new Error('no sessions'); } },
     llm: { async generate() { return '# 长期记忆\n- 没有锁定块的新版本。[mem-00000001]'; } },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: WORKSPACE,
     config: {
       curatorEnabled: true,
@@ -307,7 +310,7 @@ test('长期合成提示词不携带已删除原文，清洗后能正常更新',
         return `# 长期记忆\n\n## 偏好\n- 用户偏好乌龙茶。[${active.id}]`;
       },
     },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: WORKSPACE,
     config: {
       curatorEnabled: true,
@@ -344,7 +347,7 @@ test('删除保护仍会拒绝模型复读已删除内容，不降级为静默�
         return '{"operations":[],"needsConfirmation":[]}';
       },
     },
-    route: { provider: 'fake', model: 'fake' },
+    route: { provider: 'deepseek-account', model: 'deepseek-flash' },
     privateWorkspace: WORKSPACE,
     config: {
       curatorEnabled: true,

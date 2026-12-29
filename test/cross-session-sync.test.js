@@ -42,15 +42,17 @@ function makeAgent(workspace, id) {
     messages,
     agent: {
       session: { id, header: { cwd: workspace }, deriveMessages: () => messages },
-      model: { current: () => undefined },
+      model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
+      modelSelection: () => ({ lastUsed: { provider: 'deepseek-account', model: 'deepseek-flash' }, pending: null }),
+      inbox: { nextStep: [], replace: () => false, remove: () => {} },
       inject(message) { messages.push(message); },
     },
   };
 }
 
-test('一个根会话写入记忆后，其他存活根会话在下一次请求前同步', async (t) => {
+test('空会话延迟注入：其他存活根会话在下一次请求前收到完整快照，后续增量同步', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const { ctx, tools, handlers, live } = fakeContext();
   await apply(ctx, {
@@ -67,13 +69,25 @@ test('一个根会话写入记忆后，其他存活根会话在下一次请求�
   handlers.get('session/event')({ id: a.agent.session.id }, { type: 'turn/end', data: { turn: 1 } });
   await new Promise((resolve) => setTimeout(resolve, 200));
   assert.equal(a.messages.length, 1);
-  assert.equal(b.messages.length, 1);
-  assert.match(b.messages[0].content[0].text, /跨会话一/);
+  assert.equal(b.messages.length, 0, '空会话不接收后台记忆广播');
 
+  // b 的下一次请求前由 pre-step 兜底；首次注入应是完整快照，而不是后台增量。
+  b.messages.push({ role: 'user', content: [{ type: 'text', text: '开始对话' }] });
+  const requestMessages = [...b.messages];
+  const preStep = handlers.get('agent/pre-step');
+  const decision = await preStep({ agent: b.agent, messages: requestMessages, turn: 1, step: 0 }, async () => ({ kind: 'enter', messages: requestMessages }));
+  const initialSnapshot = decision.messages.find((message) => message?.source?.kind === 'feiyu-memory');
+  assert.ok(initialSnapshot, '下一次请求前应补发完整记忆快照');
+  assert.match(initialSnapshot.content[0].text, /跨会话一/);
+  assert.equal(initialSnapshot.source.form, 'snapshot');
+  b.messages.splice(0, b.messages.length, ...decision.messages);
+
+  const beforeUpdate = b.messages.length;
   await call('memory_add', { content: '跨会话同步事实二', summary: '跨会话二' });
   handlers.get('session/event')({ id: a.agent.session.id }, { type: 'turn/end', data: { turn: 2 } });
   await new Promise((resolve) => setTimeout(resolve, 200));
-  assert.equal(b.messages.length, 2);
-  assert.match(b.messages[1].content[0].text, /跨会话二/);
-  assert.match(b.messages[1].content[0].text, /增量同步/);
+  assert.equal(b.messages.length, beforeUpdate + 1);
+  assert.match(b.messages.at(-1).content[0].text, /跨会话二/);
+  assert.match(b.messages.at(-1).content[0].text, /增量同步/);
+  assert.equal(b.messages.at(-1).source.form, 'update');
 });

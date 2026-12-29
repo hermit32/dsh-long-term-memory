@@ -35,15 +35,15 @@ function makeAgent(workspace) {
     messages,
     agent: {
       session: { id: 'session-full', header: { cwd: workspace }, deriveMessages: () => messages },
-      model: { current: () => undefined },
+      model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) },
       inject(message) { messages.push(message); },
     },
   };
 }
 
-test('完整快照也不设累计次数上限，超过旧 8 份后仍按结构变化重注入', async (t) => {
+test('增量同步不设累计次数上限，超过旧 8 次后仍按变更继续同步', async (t) => {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const made = makeAgent(workspace);
   const { ctx, tools, handlers } = fakeContext(made.agent);
@@ -64,7 +64,11 @@ test('完整快照也不设累计次数上限，超过旧 8 份后仍按结构�
     handlers.get('session/event')({ id: made.agent.session.id }, { type: 'turn/end', data: { turn: index } });
     await new Promise((resolve) => setTimeout(resolve, 35));
   }
-  assert.equal(made.messages.length, 13, '12 次结构变化都使用完整快照，没有 8 份上限');
-  assert.match(made.messages.at(-1).content[0].text, /长期记忆快照/);
+  assert.equal(made.messages.length, 13, '12 次变化都完成同步，没有累计次数上限');
+  assert.equal(made.messages[0].source.form, 'snapshot');
+  const updates = made.messages.slice(1).filter((message) => message?.source?.kind === 'feiyu-memory' && message.source.form === 'update');
+  assert.equal(updates.length, 12, '首轮之后按增量同步，不再依赖累计快照次数');
+  assert.equal(made.messages.at(-1).source.form, 'update');
+  assert.match(made.messages.at(-1).content[0].text, /增量同步/);
   assert.match(made.messages.at(-1).content[0].text, /快照 12B/);
 });

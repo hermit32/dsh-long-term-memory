@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "target": "windows-amd64",
+  "python": {
+    "version": "3.12.8",
+    "distribution": "Windows embeddable package (64-bit)",
+    "url": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip",
+    "sha256": "8d3f33be9eb810f23c102f08475af2854e50484b8e4e06275e937be61ce3d2fb",
+    "bytes": 11094114
+  },
+  "pip": {
+    "version": "26.3.1",
+    "url": "https://files.pythonhosted.org/packages/81/58/267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/pip-26.3.1-py3-none-any.whl",
+    "sha256": "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb",
+    "bytes": 1951159
+  },
+  "requirements": "requirements-embedding.txt",
+  "modelManifest": "model-manifest.json"
+}

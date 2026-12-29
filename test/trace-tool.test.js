@@ -28,12 +28,12 @@ function fakeContext() {
 
 function fakeAgent(cwd, id = 'session-1') {
   const messages = [];
-  return { agent: { session: { id, header: { cwd }, deriveMessages: () => messages }, model: { current: () => undefined }, inject: (m) => messages.push(m) } };
+  return { agent: { session: { id, header: { cwd }, deriveMessages: () => messages }, model: { current: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }) }, inject: (m) => messages.push(m) } };
 }
 
 async function setup(t) {
   const dir = await makeTempDir(t);
-  const workspace = path.join(dir, 'Demo');
+  const workspace = path.join(dir, '阿澈');
   await mkdir(workspace, { recursive: true });
   const { ctx, tools } = fakeContext();
   await apply(ctx, {

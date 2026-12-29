@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FloatingCore,
@@ -58,20 +58,20 @@ test('校验：上限、重复、来源、秘密与墓碑', () => {
 });
 
 test('与长期记忆重复的条目被拒绝', () => {
-  const longTerm = '## 对方是谁\n\n对方喜欢在深夜整理笔记，默认离线模式，不喜欢被催。\n\n## 我们怎么相处\n\n提前问清楚再动手。';
-  const bad = item('fc-00000001', { title: '整理笔记', body: '对方喜欢在深夜整理笔记，默认离线模式，不喜欢被催。' });
+  const longTerm = '## 用户是谁\n\n用户喜欢在周末整理旧书目录，先看工具清单，不喜欢被催。\n\n## 我们怎么相处\n\n提前问清楚再动手。';
+  const bad = item('fc-00000001', { title: '整理旧书', body: '用户喜欢在周末整理旧书目录，先看工具清单，不喜欢被催。' });
   assert.throws(() => validateCoreItems([bad], { activeIds: ACTIVE, longTermText: longTerm }), /与长期记忆重复/);
-  const ok = item('fc-00000002', { title: '音乐口味', body: '对方最近常听城市流行和爵士，讨厌吵闹的电音。' });
+  const ok = item('fc-00000002', { title: '音乐口味', body: '用户最近常听城市流行和爵士，讨厌吵闹的电音。' });
   assert.doesNotThrow(() => validateCoreItems([ok], { activeIds: ACTIVE, longTermText: longTerm }));
   assert.ok(overlapsLongTerm(bad.title, bad.body, longTerm).score >= 0.6);
   assert.ok(bigramOverlap('完全不同的内容', longTerm) < 0.2);
 });
 
 test('注入选择：跳过与长期记忆重复的，按预算整条裁剪', () => {
-  const longTerm = '对方喜欢在深夜整理笔记，默认离线模式。';
+  const longTerm = '用户喜欢在周末整理旧书目录，先看工具清单。';
   const items = [
-    item('fc-00000001', { body: '对方喜欢在深夜整理笔记，默认离线模式。' }),
-    item('fc-00000002', { body: '对方讨厌被催，任务要一次做完。' }),
+    item('fc-00000001', { body: '用户喜欢在周末整理旧书目录，先看工具清单。' }),
+    item('fc-00000002', { body: '用户讨厌被催，任务要一次做完。' }),
   ];
   const picked = selectCoreForInjection(items, { maxBytes: 400, longTermText: longTerm });
   assert.deepEqual(picked.items, ['fc-00000002']);
@@ -87,7 +87,7 @@ test('浮动核心存储：新增、修改、固定不可被自动流程删除�
   await core.init();
   const activeIds = ['mem-00000001', 'mem-00000002'];
 
-  const added = await core.add({ title: '当前重点', body: '对方最近在重建记忆系统。', sources: activeIds }, { activeIds });
+  const added = await core.add({ title: '当前重点', body: '用户最近在重建记忆系统。', sources: activeIds }, { activeIds });
   assert.equal(added.changed, true);
   assert.equal(core.items.length, 1);
   const id = core.items[0].id;
@@ -100,7 +100,7 @@ test('浮动核心存储：新增、修改、固定不可被自动流程删除�
   assert.equal(replaced.changed, false);
   assert.equal(core.items.length, 1);
 
-  await core.update(id, { body: '对方最近在重建记忆系统，v2 已进入测试。' }, { activeIds });
+  await core.update(id, { body: '用户最近在重建记忆系统，v2 已进入测试。' }, { activeIds });
   assert.match(core.get(id).body, /v2/);
 
   const history = await core.history(id);
@@ -111,7 +111,7 @@ test('浮动核心存储：新增、修改、固定不可被自动流程删除�
   assert.equal((await core.history(id)).length >= 3, true);
   // 墓碑阻止同样内容被重新写入。
   assert.throws(() => core.validate([{
-    id: 'fc-0000000a', title: '当前重点', body: '对方最近在重建记忆系统，v2 已进入测试。', sources: activeIds,
+    id: 'fc-0000000a', title: '当前重点', body: '用户最近在重建记忆系统，v2 已进入测试。', sources: activeIds,
   }], { activeIds }), /删除过/);
 });
 
