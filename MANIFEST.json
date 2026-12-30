@@ -507,8 +507,8 @@
     }
   },
   "fileManifest": "FILE_MANIFEST.sha256",
-  "fileCount": 216,
-  "totalBytes": 3013851,
+  "fileCount": 209,
+  "totalBytes": 2656214,
   "fileHashes": {
     ".gitattributes": {
       "bytes": 139,
@@ -547,8 +547,8 @@
       "sha256": "79b363e6f7be94634635309713567eef933def6ad574b9583d90c4335e66af81"
     },
     "README.md": {
-      "bytes": 2639,
-      "sha256": "4bc64b6223be407a6611d00861e92c2b703c67e4decc9e4d3590d2a705f2879d"
+      "bytes": 2016,
+      "sha256": "7150a71e6cf345a905a8f09ff24a85463c2a1fa3fd1f1f8894d5ebfd2996fde4"
     },
     "SECURITY.md": {
       "bytes": 3035,
@@ -853,34 +853,6 @@
     "pnpm-lock.yaml": {
       "bytes": 1187,
       "sha256": "30d69c36f8272b0037426d6a81d30bbdcaf059a5a844a369a4c03d449f7795dd"
-    },
-    "screenshots/01-overview.png": {
-      "bytes": 56989,
-      "sha256": "ed25eb9d3e1e85e3cb35574e2be4a53a171255603578e19018bffdbc2bf833a0"
-    },
-    "screenshots/02-floating-core.png": {
-      "bytes": 57013,
-      "sha256": "799ecc36bdf93c5ce9e8db2d8adf7d2dbdbcd37e3dbd73600cb1009f4d593d74"
-    },
-    "screenshots/03-long-term.png": {
-      "bytes": 48049,
-      "sha256": "79a80311eb806addf3eabe74ab119d397b16c4233dbfdce656a42f61038031bf"
-    },
-    "screenshots/04-short-term.png": {
-      "bytes": 53814,
-      "sha256": "c83ac233a609736a308509bc60802b94e803dde2c0b7d1b911735b9292552605"
-    },
-    "screenshots/05-archive.png": {
-      "bytes": 46462,
-      "sha256": "6768629667a2b9d9055d018d3a8d0a8d9f8c4c8ada45e506ca4281d87a20f992"
-    },
-    "screenshots/06-dreaming.png": {
-      "bytes": 47679,
-      "sha256": "33a0a9b6ac623ec1842f791ce911b9bcea1d69630e23414fa1c69320822602f7"
-    },
-    "screenshots/07-settings.png": {
-      "bytes": 47008,
-      "sha256": "f3c3688204e85ad52fa8ca4a29b4836a0a09c83bd258fd24a53e988f7415d505"
     },
     "scripts/account-llm.mjs": {
       "bytes": 7889,

@@ -26,23 +26,4 @@
 
 记忆文件和向量索引保存在本机。向量计算在本地完成。后台整理默认通过 DSH 登录的 DeepSeek 账号调用模型，会把任务所需的对话或记忆片段发送给模型，并可能消耗账号额度。[数据与隐私](SECURITY.md)
 
-## 界面预览
-
-以下截图使用 v2.0.2 的虚构演示数据，当前版本的布局和选项可能不同。
-
-![记忆设置总览](screenshots/01-overview.png)
-
-<details>
-<summary>展开其余六张截图</summary>
-
-| 浮动核心 | 长期记忆 |
-| --- | --- |
-| ![浮动核心](screenshots/02-floating-core.png) | ![长期记忆](screenshots/03-long-term.png) |
-| **短期记忆** | **冷库** |
-| ![短期记忆](screenshots/04-short-term.png) | ![冷库](screenshots/05-archive.png) |
-| **Dreaming** | **设置** |
-| ![Dreaming](screenshots/06-dreaming.png) | ![设置](screenshots/07-settings.png) |
-
-</details>
-
 [记忆系统架构](ARCHITECTURE.md) · [数据格式](docs/data-format.md) · [MIT 许可](LICENSE) · [第三方组件](THIRD_PARTY_NOTICES.md) · [上游说明](UPSTREAM_LICENSE_NOTICE.md)
