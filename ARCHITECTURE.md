@@ -1,4 +1,4 @@
-# 架构说明（2.4.0）
+# 架构说明（2.4.2）
 
 本文描述 `dsh-memory-feiyu` 在 DeepSeek Harness 中的实际结构、数据流与不变量。配置的完整键值见仓库根目录 `cordis.patch.yml` 与 `install/config.template.yml`。
 
@@ -13,7 +13,7 @@ DSH profile/
   node_modules/dsh-memory-feiyu -> 插件仓库（link: 或复制安装）
     lib/index.js                  Host 入口：工具、Host API、注入钩子、调度
     lib/client.js                 浏览器侧「设置 → 记忆」页面
-    cordis.patch.yml              随包默认配置（生产生效值 + 通用工作区占位）
+    cordis.patch.yml              随包默认配置（通用工作区占位）
     runtime/embedding/            安装后的 Python、site-packages、worker（不进 ZIP）
     models/embedding/...          安装后的 BGE-M3 ONNX INT8（不进 ZIP）
 ```
@@ -41,10 +41,11 @@ DSH profile/
 
 | 模块 | 职责 |
 |---|---|
-| `lib/curator.js` | 两阶段 Curator：短期提取 → 长期合成；耐久性闸门、证据校验、锁定/删除保护 |
+| `lib/curator.js` | Curator 按轮次提取短期记忆，新根会话首次发言时按需综合长期摘要；耐久性闸门、证据校验、锁定/删除保护 |
 | `lib/dreaming.js` | Dreaming：低频综合短期记忆 → 浮动核心 + 重要经历提名；CAS、快照与回滚 |
 | `lib/deepmem.js` | 深度记忆：回合抽取、增量提取、周期整合、纠错/合并/关联、共同回忆录补全 |
 | `lib/memoir.js` | 共同回忆录：时间序条目、版本快照、关联、归档/恢复 |
+| `lib/diary.js` | 按日期组织共同经历，支持原话搜索和关联日期跳转 |
 | `lib/taxonomy.js` | 六大类 / 23 个二级分类、分类推断与覆盖统计 |
 | `lib/lifecycle.js` | 有效性/时效、情感显著性、合并计划与变更历史 |
 | `lib/rebuild-core.js` | 2C-4 历史重建：会话读取、分块、证据校验、脱敏与稳定哈希 |
@@ -58,7 +59,7 @@ DSH profile/
 | `lib/unified.js` | 统一检索：摘要/活跃/冷库/回忆录/核心/关联链，统一打分与状态标注 |
 | `lib/retrieval-log.js` | 检索元数据日志与轮转（不含正文） |
 | `lib/channel-guard.js` | 模型渠道白名单、主聊天渠道门禁、历史三态判定 |
-| `lib/assisted-retrieval.js` | 模型辅助检索（生产配置 `assistedEnabled=false`，影子诊断 `assistedShadow=true`） |
+| `lib/assisted-retrieval.js` | 模型辅助检索（默认配置 `assistedEnabled=false`，影子诊断 `assistedShadow=true`） |
 | `lib/embedding/client.js` | Python stdio worker 客户端：惰性启动、并发队列、超时、熔断、空闲释放、不记录正文 |
 | `lib/embedding/index-store.js` | 向量索引：分块、增删改、压实、按稳定 ID 对账 |
 | `lib/embedding/retriever.js` | 向量召回 |
@@ -84,7 +85,7 @@ DSH profile/
 3. **锁定块逐字保留**：用户编辑产生的 `feiyu-lock` 块，AI 改写会被 `summary.js` 拒绝。
 4. **遗忘保护**：长期合成、Dreaming 回滚、深度更新都检查已删除/已遗忘文本或指纹。
 5. **注入幂等**：快照只由文件内容与稳定配置生成；内容不变不重复注入；同轮写入合并为一条。
-6. **预算双向约束**：配置为正数时同时受字节与 token 约束；生产配置中若干注入预算为 `0`（不限），但各层仍有独立容量与单条保护。
+6. **预算双向约束**：配置为正数时同时受字节与 token 约束；默认配置中若干注入预算为 `0`（不限），但各层仍有独立容量与单条保护。
 7. **fail-closed**：Host 认证缺失/异常返回 503/403；设置页 Host 不可用时只读，不回退弱认证。
 8. **根会话独占**：子代理、fork、其他工作区会话不能读写私人记忆。
 9. **渠道隔离**：后台记忆任务只走 `deepseek-account` 白名单；主聊天渠道不白名单时不注入、不返回私人正文。`memory_taxonomy` 只有纯静态 `tree` 操作免渠道验证，`coverage`/`assign`/`classify` 走普通渠道授权。
@@ -118,16 +119,16 @@ agent/pre-step
 
 ## 5. Curator、Dreaming、Deep 与 2C-3
 
-### Curator（两阶段）
+### Curator 的两种触发方式
 
-- 触发：工作区级根会话未整理完整回合达到 `curatorThresholdTurns=20`；新会话、结束会话也可提前触发。
-- 第一阶段：只提取原子短期事实，要求 `memoryType`、证据原文与耐久性闸门；排障、命令、路径、单次结果不进入长期候选。
-- 第二阶段：读取当前长期记忆、锁定块、变更短期全文、人物候选与遗忘占位，输出完整 Markdown；锁定/删除引用校验失败则保留旧版本。
+- 短期整理：工作区级根会话未整理完整回合达到 `curatorThresholdTurns=20`；新会话、结束会话也可提前触发。
+- 短期整理只提取原子短期事实，要求 `memoryType`、证据原文与耐久性闸门；排障、命令、路径、单次结果不进入长期候选。
+- 新根会话首次发言时异步检查长期综合，有变化才调用模型。读取当前长期记忆、锁定块、变更短期全文、人物候选与遗忘占位，输出完整 Markdown；锁定/删除引用校验失败则保留旧版本。
 - 长期版本写入 `summary_history/`；首次启用只建立游标，`curatorBackfill=true` 才回填历史。
 
 ### Dreaming
 
-- 低频（间隔、新增条数、热度变化三者之一）维护浮动核心，并提名重要经历。
+- 低频（间隔、新增条数、热度变化三者之一）维护浮动核心，并持久化重要经历提名，等待长期综合成功后确认。
 - 计划与提交使用核心状态指纹 CAS；提交前写 `dream/<runId>/` 快照与哈希清单；回滚拒绝复活已删核心或改写固定条目。
 - 输出预算从 `dreamingMaxOutputTokens` 起，截断后按上限阶梯提升，最高 `dreamingMaxOutputTokensCap`。
 
@@ -135,7 +136,7 @@ agent/pre-step
 
 - 回合抽取只接受用户自己发送的消息；过滤注入快照、运行时上下文、技能目录、压缩摘要、子代理内容。
 - 增量提取在未处理回合达到阈值时运行；模型不可用时降级为规则提取。
-- 周期整合做跨会话关联、去重、合并、纠错与失效标记。
+- 周期整合默认每新增 15 条短期记忆处理一批，检索少量相关旧记录。每批自动请求最多两次，允许关联和有证据的更正，不自动合并重复项。
 - 证据区分 `fact` 与 `inference`；推断必须带依据与可信度。
 - 共同回忆录按时间序组织，写入前留快照，关联指向短期 ID。
 
@@ -170,6 +171,7 @@ agent/pre-step
 ## 8. Host API 与设置页
 
 - `POST /api/dsh-memory-feiyu/state`：各层状态、总览、核心、命中、Dreaming、Deep、回忆录、检索、向量、运行诊断、配置。
+- `POST /api/dsh-memory-feiyu/diary` 按日期和关键词读取共同日记。
 - `POST /api/dsh-memory-feiyu/{update,history,revert,forget,restore,rollback,...}`：短期、长期与核心操作。
 - 冷库、Dreaming、Deep、回忆录、维护动作在同一个前缀下按 action 分发。
 - 所有接口经 Host/Origin + Cookie/Peer 认证检查；设置页在 Host 认证不可用时只读。

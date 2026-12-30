@@ -1,9 +1,6 @@
 {
   "schemaVersion": 1,
-  "releaseCandidate": false,
-  "candidate": null,
-  "internalVersion": "2.4.0",
-  "publicVersion": "2.4.0",
+  "internalVersion": "2.4.2",
   "package": {
     "name": "dsh-memory-feiyu",
     "license": "MIT",
@@ -31,382 +28,309 @@
       "type": "git",
       "url": "git+https://github.com/hermit32/dsh-long-term-memory.git"
     },
-    "version": "2.4.0"
-  },
-  "source": {
-    "description": "Sanitized RC3 base with installer safeguards, portable test fixtures, existing repository assets and release documentation.",
-    "publicReference": {
-      "repository": "https://github.com/hermit32/dsh-long-term-memory",
-      "commit": "c1d51ba25756d33ee1577bf4742d62283ec1c0bc",
-      "version": "2.0.2",
-      "use": "documentation and fictional demo data reference only; not the feature baseline"
-    },
-    "baselineVersion": "2.4.0-2c4.0"
+    "version": "2.4.2"
   },
   "features": [
     {
       "id": "short-term-memory",
-      "title": "短期记忆",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "短期记忆"
     },
     {
       "id": "long-term-memory",
-      "title": "长期记忆与版本/锁定/回滚",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "长期记忆与版本/锁定/回滚"
     },
     {
       "id": "floating-core",
-      "title": "浮动核心",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "浮动核心"
     },
     {
       "id": "cold-archive",
-      "title": "冷库 Archive",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "冷库 Archive"
     },
     {
       "id": "shared-memoir",
-      "title": "共同回忆录",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "共同回忆录"
     },
     {
       "id": "curator",
-      "title": "Curator 两阶段整理",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "Curator 两阶段整理"
     },
     {
       "id": "dreaming",
-      "title": "Dreaming",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "Dreaming"
     },
     {
       "id": "deep-memory",
-      "title": "Deep 深度记忆",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "Deep 深度记忆"
     },
     {
       "id": "taxonomy",
-      "title": "记忆分类体系",
-      "production": "present",
-      "candidate": "present"
+      "title": "记忆分类体系"
     },
     {
       "id": "lifecycle",
-      "title": "生命周期/纠错/遗忘/回滚",
-      "production": "present",
-      "candidate": "present"
+      "title": "生命周期/纠错/遗忘/回滚"
     },
     {
       "id": "unified-retrieval",
-      "title": "统一检索与自动召回",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "统一检索与自动召回"
     },
     {
       "id": "local-embedding",
-      "title": "本地向量记忆",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "本地向量记忆"
     },
     {
       "id": "hybrid-search",
-      "title": "混合检索与降级",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "混合检索与降级"
     },
     {
       "id": "context-injection",
-      "title": "上下文增量注入",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "上下文增量注入"
     },
     {
       "id": "compaction-recovery",
-      "title": "压缩恢复",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "压缩恢复"
     },
     {
       "id": "cross-session-sync",
-      "title": "跨会话同步（空会话延迟注入）",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "跨会话同步（空会话延迟注入）"
     },
     {
       "id": "dynamic-long-term-budget",
-      "title": "长期摘要动态预算（保留优先）",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "长期摘要动态预算（保留优先）"
     },
     {
       "id": "write-protection",
-      "title": "写入保护/删除保护",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "写入保护/删除保护"
     },
     {
       "id": "settings-ui",
-      "title": "完整设置界面",
-      "production": "present",
-      "candidate": "present"
+      "title": "完整设置界面"
     },
     {
       "id": "diagnostics",
-      "title": "诊断工具与维护脚本",
-      "production": "present",
-      "candidate": "present"
+      "title": "诊断工具与维护脚本"
     },
     {
       "id": "history-rebuild",
-      "title": "2C-4 历史重建",
-      "production": "present",
-      "candidate": "present"
+      "title": "2C-4 历史重建"
     },
     {
       "id": "assisted-retrieval-experimental",
-      "title": "模型辅助检索（实验）",
-      "production": "disabled",
-      "candidate": "disabled"
+      "title": "模型辅助检索（实验）"
     },
     {
       "id": "assisted-shadow",
-      "title": "辅助检索影子诊断",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "辅助检索影子诊断"
     },
     {
       "id": "deepseek-account-backend",
-      "title": "DeepSeek 账号后台渠道",
-      "production": "enabled",
-      "candidate": "enabled"
+      "title": "DeepSeek 账号后台渠道"
     },
     {
       "id": "vector-runtime-installer",
-      "title": "向量运行环境安装（发布工程）",
-      "production": "present",
-      "candidate": "present"
+      "title": "向量运行环境安装（发布工程）"
     },
     {
       "id": "fictional-demo-data",
-      "title": "虚构演示数据（阿澈/小满）",
-      "production": "present",
-      "candidate": "present"
+      "title": "虚构演示数据（阿澈/小满）"
     },
     {
       "id": "privacy-sanitization",
-      "title": "脱敏与可移植路径（发布工程）",
-      "production": "present",
-      "candidate": "present"
+      "title": "脱敏与可移植路径（发布工程）"
     },
     {
       "id": "installer-safe-upgrade",
-      "title": "安装器升级保留/确认/失败回滚（RC2）",
-      "production": "n/a",
-      "candidate": "present"
+      "title": "安装器升级保留/确认/失败回滚（RC2）"
     },
     {
       "id": "readonly-repair-check",
-      "title": "summary_history 索引真正只读检查（RC2）",
-      "production": "n/a",
-      "candidate": "present"
+      "title": "summary_history 索引真正只读检查（RC2）"
     },
     {
       "id": "taxonomy-channel-gating",
-      "title": "分类工具按操作粒度校验渠道（RC2）",
-      "production": "present",
-      "candidate": "present"
+      "title": "分类工具按操作粒度校验渠道（RC2）"
     },
     {
       "id": "yaml-aware-profile-merge",
-      "title": "YAML 解析器识别/合并 profile 配置（RC3）",
-      "production": "n/a",
-      "candidate": "present"
-    },
-    {
-      "id": "verified-backup-restore",
-      "title": "完整备份校验与安全回滚（RC3）",
-      "production": "n/a",
-      "candidate": "present"
+      "title": "YAML 解析器识别/合并 profile 配置（RC3）"
     },
     {
       "id": "forced-full-snapshot-sequence",
-      "title": "连续强制完整快照超过旧累计限制（RC3）",
-      "production": "present",
-      "candidate": "present"
+      "title": "连续强制完整快照超过旧累计限制（RC3）"
+    },
+    {
+      "id": "shared-diary",
+      "title": "共同日记"
     }
   ],
   "config": {
     "templatePath": "install/config.template.yml",
     "bundlePatchPath": "cordis.patch.yml",
-    "keyCount": 158,
-    "templateKeyCount": 158,
+    "keyCount": 161,
+    "templateKeyCount": 161,
     "keys": [
-      "activityGraceHours",
-      "archiveRecallLimit",
-      "assistedBreakerCooldownMs",
-      "assistedBreakerThreshold",
-      "assistedContextChars",
-      "assistedContextEnabled",
-      "assistedEnabled",
-      "assistedMaxConcurrent",
-      "assistedMaxOutputTokens",
-      "assistedMaxSelect",
-      "assistedModel",
-      "assistedPoolMax",
-      "assistedProvider",
-      "assistedReasoningEffort",
-      "assistedShadow",
-      "assistedTimeoutMs",
-      "assistedTriggerMode",
-      "autoSummary",
+      "scopeMaxBytes",
+      "scopeMaxTokens",
+      "maxBytes",
+      "globalMaxBytes",
       "consolidateMaxBytes",
       "consolidateMaxTokens",
-      "contextBudgetHardRatio",
-      "contextBudgetRatio",
-      "coreEnabled",
-      "coreItemMaxBytes",
-      "coreMaxBytes",
-      "coreMaxItems",
-      "coreMinSources",
-      "coreOverlapThreshold",
-      "curateEntriesShown",
       "curateMaxBytes",
       "curateMaxTokens",
-      "curatorBackfill",
-      "curatorBatchBytes",
-      "curatorBatchTokens",
-      "curatorBatchesPerRun",
-      "curatorCooldownMs",
-      "curatorDurabilityGate",
-      "curatorEnabled",
-      "curatorEntriesShown",
-      "curatorMaxBytes",
-      "curatorMaxOutputTokens",
-      "curatorMaxTokens",
-      "curatorRunsPerHour",
-      "curatorSessionsPerBatch",
-      "curatorStartupDelayMs",
-      "curatorThresholdTurns",
-      "curatorTimeoutMs",
-      "curatorTurnsPerSlice",
-      "deepConsolidationEnabled",
-      "deepConsolidationIntervalHours",
-      "deepConsolidationMinEntries",
-      "deepConsolidationRunsPerDay",
-      "deepCooldownMs",
-      "deepEnabled",
-      "deepIncrementalEnabled",
-      "deepMaxBytes",
-      "deepMaxContentBytes",
-      "deepMaxOpsPerCall",
-      "deepMaxOutputTokens",
-      "deepMaxOutputTokensCap",
-      "deepMaxSessionsPerRun",
-      "deepMaxTokens",
-      "deepMemoirEnabled",
-      "deepMemoirMinSignals",
-      "deepMinPendingTurns",
-      "deepPendingScanMs",
-      "deepReasoningEffort",
-      "deepRunsPerHour",
-      "deepTimeoutMs",
-      "deepTransientTtlHours",
-      "deepTurnsPerCall",
-      "digestIntervalTurns",
+      "curateEntriesShown",
+      "keepSummaryVersions",
+      "rawArchiveMaxBytes",
+      "maxActiveMemories",
+      "injectIndex",
+      "indexMaxBytes",
+      "indexMaxTokens",
+      "contextBudgetRatio",
+      "contextBudgetHardRatio",
+      "fallbackContextTokens",
+      "autoSummary",
+      "maxSnapshotsPerSession",
       "digestMaxBytes",
       "digestMaxTokens",
       "digestRecentEntries",
       "digestSummaryMaxBytes",
+      "digestIntervalTurns",
+      "maxDigestMessages",
       "digestTotalBytes",
       "digestTotalTokens",
-      "dreamingCandidates",
-      "dreamingCooldownMs",
-      "dreamingEnabled",
-      "dreamingHeatThreshold",
-      "dreamingIntervalHours",
-      "dreamingMaxBytes",
-      "dreamingMaxOutputTokens",
-      "dreamingMaxOutputTokensCap",
-      "dreamingMaxPendingCore",
-      "dreamingMaxTokens",
-      "dreamingMinNewMemories",
-      "dreamingPendingAttempts",
-      "dreamingReasoningEffort",
-      "dreamingRunsPerDay",
-      "dreamingStartupDelayMs",
-      "dreamingTimeoutMs",
-      "embeddingBatchSize",
-      "embeddingBreakerMs",
-      "embeddingColdTimeoutMs",
-      "embeddingDim",
-      "embeddingEnabled",
-      "embeddingIdleSeconds",
-      "embeddingKeepAlive",
-      "embeddingMaxFailures",
-      "embeddingMinSim",
-      "embeddingModelTag",
-      "embeddingModelVersion",
-      "embeddingQueueMax",
-      "embeddingThreads",
-      "embeddingTopK",
-      "embeddingVectorOnlyMin",
-      "embeddingWarmTimeoutMs",
-      "fallbackContextTokens",
-      "forgetSimilarityThreshold",
       "fullSyncChangedEntries",
       "fullSyncOnDelete",
-      "globalMaxBytes",
-      "globalMemoryDir",
-      "historyRebuildDir",
-      "hitStatsMode",
-      "indexMaxBytes",
-      "indexMaxTokens",
-      "injectIndex",
-      "keepSummaryVersions",
-      "longTermMaxOutputTokens",
-      "longTermMode",
       "longTermSynthesisMaxBytes",
       "longTermSynthesisMaxTokens",
-      "maxActiveMemories",
-      "maxBytes",
-      "maxDigestMessages",
-      "maxSnapshotsPerSession",
-      "memoirEnabled",
-      "memoirItemMaxBytes",
-      "memoirMaxItems",
-      "memoryDir",
-      "memoryModel",
+      "longTermMaxOutputTokens",
+      "longTermMode",
+      "curatorBackfill",
+      "curatorEnabled",
+      "curatorThresholdTurns",
+      "curatorSessionsPerBatch",
+      "curatorBatchesPerRun",
+      "curatorTurnsPerSlice",
+      "curatorMaxBytes",
+      "curatorMaxTokens",
+      "curatorBatchBytes",
+      "curatorBatchTokens",
+      "curatorMaxOutputTokens",
+      "curatorTimeoutMs",
+      "curatorEntriesShown",
+      "curatorRunsPerHour",
+      "curatorStartupDelayMs",
+      "curatorCooldownMs",
+      "curatorDurabilityGate",
+      "hitStatsMode",
+      "usageHalfLifeDays",
+      "usageDailyHitCap",
+      "activityGraceHours",
+      "usageCompactAfterLines",
+      "coreEnabled",
+      "coreMaxItems",
+      "coreItemMaxBytes",
+      "coreMaxBytes",
+      "coreMinSources",
+      "coreOverlapThreshold",
+      "dreamingEnabled",
+      "dreamingIntervalHours",
+      "dreamingMinNewMemories",
+      "dreamingHeatThreshold",
+      "dreamingRunsPerDay",
+      "dreamingMaxBytes",
+      "dreamingMaxTokens",
+      "dreamingMaxOutputTokens",
+      "dreamingMaxOutputTokensCap",
+      "dreamingReasoningEffort",
+      "dreamingMaxPendingCore",
+      "dreamingPendingAttempts",
+      "dreamingTimeoutMs",
+      "dreamingCooldownMs",
+      "dreamingStartupDelayMs",
+      "dreamingCandidates",
+      "archiveRecallLimit",
       "memoryModelProvider",
+      "memoryModel",
       "memoryReasoningEffort",
-      "privateWorkspace",
-      "rawArchiveMaxBytes",
-      "retrievalCandidatesMax",
-      "retrievalContextTurns",
+      "deepEnabled",
+      "deepIncrementalEnabled",
+      "deepMinPendingTurns",
+      "deepTurnsPerCall",
+      "deepMaxBytes",
+      "deepMaxTokens",
+      "deepMaxContentBytes",
+      "deepMaxOutputTokens",
+      "deepMaxOutputTokensCap",
+      "deepReasoningEffort",
+      "deepRunsPerHour",
+      "deepCooldownMs",
+      "deepMaxOpsPerCall",
+      "deepMaxSessionsPerRun",
+      "deepTimeoutMs",
+      "deepPendingScanMs",
+      "deepConsolidationEnabled",
+      "deepConsolidationIntervalHours",
+      "deepConsolidationMinEntries",
+      "deepConsolidationRunsPerDay",
+      "deepTransientTtlHours",
+      "deepMemoirEnabled",
+      "deepMemoirMinSignals",
+      "memoirEnabled",
+      "memoirMaxItems",
+      "memoirItemMaxBytes",
       "retrievalEnabled",
-      "retrievalHistoryBoost",
+      "retrievalMaxBytes",
+      "retrievalMaxTokens",
+      "retrievalTopK",
+      "retrievalMinScore",
+      "retrievalMaxQueryChars",
+      "retrievalCandidatesMax",
       "retrievalInjectMax",
+      "retrievalContextTurns",
+      "retrievalRelatedDepth",
+      "retrievalHistoryBoost",
+      "retrievalMaxPerTurn",
       "retrievalLogEnabled",
       "retrievalLogMaxLines",
-      "retrievalMaxBytes",
-      "retrievalMaxPerTurn",
-      "retrievalMaxQueryChars",
-      "retrievalMaxTokens",
-      "retrievalMinScore",
-      "retrievalRelatedDepth",
-      "retrievalTopK",
-      "scopeMaxBytes",
-      "scopeMaxTokens",
-      "usageCompactAfterLines",
-      "usageDailyHitCap",
-      "usageHalfLifeDays"
+      "assistedEnabled",
+      "assistedShadow",
+      "assistedTriggerMode",
+      "assistedProvider",
+      "assistedModel",
+      "assistedReasoningEffort",
+      "assistedPoolMax",
+      "assistedMaxSelect",
+      "assistedMaxOutputTokens",
+      "assistedTimeoutMs",
+      "assistedMaxConcurrent",
+      "assistedBreakerThreshold",
+      "assistedBreakerCooldownMs",
+      "assistedContextEnabled",
+      "assistedContextChars",
+      "historyRebuildDir",
+      "embeddingEnabled",
+      "embeddingKeepAlive",
+      "embeddingThreads",
+      "embeddingIdleSeconds",
+      "embeddingColdTimeoutMs",
+      "embeddingWarmTimeoutMs",
+      "embeddingQueueMax",
+      "embeddingMaxFailures",
+      "embeddingBreakerMs",
+      "embeddingBatchSize",
+      "embeddingMinSim",
+      "embeddingTopK",
+      "embeddingVectorOnlyMin",
+      "embeddingDim",
+      "embeddingModelTag",
+      "embeddingModelVersion",
+      "forgetSimilarityThreshold",
+      "privateWorkspace",
+      "memoryDir",
+      "globalMemoryDir",
+      "deepConsolidationBatchSize",
+      "deepConsolidationCandidateMax",
+      "deepConsolidationInputMaxBytes"
     ],
     "defaults": {
       "scopeMaxBytes": 0,
@@ -566,7 +490,10 @@
       "forgetSimilarityThreshold": 0.55,
       "privateWorkspace": "C:\\memory-workspace",
       "memoryDir": "C:\\memory-workspace\\.dsh\\memories-feiyu",
-      "globalMemoryDir": "C:\\memory-workspace\\.dsh\\memories-feiyu\\global"
+      "globalMemoryDir": "C:\\memory-workspace\\.dsh\\memories-feiyu\\global",
+      "deepConsolidationBatchSize": 15,
+      "deepConsolidationCandidateMax": 20,
+      "deepConsolidationInputMaxBytes": 24000
     },
     "autoResolvedEmbeddingPaths": {
       "embeddingPython": "<PLUGIN_ROOT>/runtime/embedding/python/python.exe",
@@ -577,224 +504,11 @@
         "DSH_MEMORY_EMBEDDING_WORKER",
         "DSH_MEMORY_EMBEDDING_MODEL_DIR"
       ]
-    },
-    "note": "All 155 non-path keys match the effective production configuration. Only privateWorkspace/memoryDir/globalMemoryDir are generic placeholders; embedding paths are auto-resolved."
-  },
-  "dependencies": {
-    "node": {
-      "@deepseek-ai/schemastery": "3.19.0",
-      "yaml": "2.9.1"
-    },
-    "nodeTransitive": {
-      "@deepseek-ai/cosmokit": "1.9.0",
-      "@standard-schema/spec": "1.1.0"
-    },
-    "lockfile": "pnpm-lock.yaml",
-    "python": {
-      "runtime": {
-        "version": "3.12.8",
-        "distribution": "Windows embeddable package (64-bit)",
-        "url": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip",
-        "sha256": "8d3f33be9eb810f23c102f08475af2854e50484b8e4e06275e937be61ce3d2fb",
-        "bytes": 11094114
-      },
-      "bootstrapPip": {
-        "version": "26.3.1",
-        "url": "https://files.pythonhosted.org/packages/81/58/267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/pip-26.3.1-py3-none-any.whl",
-        "sha256": "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb",
-        "bytes": 1951159
-      },
-      "requirements": [
-        {
-          "name": "certifi",
-          "version": "2026.11.20",
-          "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
-        },
-        {
-          "name": "charset-normalizer",
-          "version": "3.5.3",
-          "sha256": "40b2ba91f0851aa864994b3c7022e4d96d09026717e6a72e44410d6fb3a74a13"
-        },
-        {
-          "name": "colorama",
-          "version": "0.4.6",
-          "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
-        },
-        {
-          "name": "coloredlogs",
-          "version": "15.0.1",
-          "sha256": "612ee75c546f53e92e70049c9dbfcc18c935a2b9a53b66085ce9ef6a6e5c0934"
-        },
-        {
-          "name": "filelock",
-          "version": "4.6.2",
-          "sha256": "115d34506566898db8d5ff1e2a09a7a5714442ba3e85c9865bd8fa77d7ce3a05"
-        },
-        {
-          "name": "flatbuffers",
-          "version": "26.12.11",
-          "sha256": "d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3"
-        },
-        {
-          "name": "fsspec",
-          "version": "2026.9.0",
-          "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
-        },
-        {
-          "name": "huggingface_hub",
-          "version": "0.36.2",
-          "sha256": "48f0c8eac16145dfce371e9d2d7772854a4f591bcb56c9cf548accf531d54270"
-        },
-        {
-          "name": "humanfriendly",
-          "version": "10.1",
-          "sha256": "4b81ab6caae69668d04ba85f5446bf193a96e98ecc585ed211043892e912ac87"
-        },
-        {
-          "name": "idna",
-          "version": "3.22",
-          "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
-        },
-        {
-          "name": "mpmath",
-          "version": "1.3.0",
-          "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"
-        },
-        {
-          "name": "numpy",
-          "version": "2.1.3",
-          "sha256": "0d30c543f02e84e92c4b1f415b7c6b5326cbe45ee7882b6b77db7195fb971e3a"
-        },
-        {
-          "name": "onnxruntime",
-          "version": "1.20.1",
-          "sha256": "19c2d843eb074f385e8bbb753a40df780511061a63f9def1b216bf53860223fb"
-        },
-        {
-          "name": "packaging",
-          "version": "26.4",
-          "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
-        },
-        {
-          "name": "protobuf",
-          "version": "7.37.0",
-          "sha256": "34913c332e903b77d163aa93648243d050ad93687dae8fdd4ea88a0a88911e6f"
-        },
-        {
-          "name": "psutil",
-          "version": "6.1.0",
-          "sha256": "a8fb3752b491d246034fa4d279ff076501588ce8cbcdbb62c32fd7a377d996be"
-        },
-        {
-          "name": "pyreadline3",
-          "version": "3.5.7",
-          "sha256": "1ec6ded82deaa0074edec2c33bf8f6a3c72eed0be450cb7046354c01a189bccb"
-        },
-        {
-          "name": "PyYAML",
-          "version": "6.0.5",
-          "sha256": "f570b8a68c24563f835c398a63114daabc93edac6d96500018bf944ebe6b3e17"
-        },
-        {
-          "name": "requests",
-          "version": "2.34.2",
-          "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
-        },
-        {
-          "name": "sympy",
-          "version": "1.14.0",
-          "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
-        },
-        {
-          "name": "tokenizers",
-          "version": "0.20.3",
-          "sha256": "44def74cee574d609a36e17c8914311d1b5dbcfe37c55fd29369d42591b91cf2"
-        },
-        {
-          "name": "tqdm",
-          "version": "4.70.2",
-          "sha256": "5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e"
-        },
-        {
-          "name": "typing_extensions",
-          "version": "4.16.0",
-          "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
-        },
-        {
-          "name": "urllib3",
-          "version": "2.8.1",
-          "sha256": "12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435"
-        }
-      ],
-      "wheelCount": 25,
-      "wheelManifest": "install/wheel-manifest.json"
-    },
-    "model": {
-      "id": "bge-m3-onnx-int8",
-      "repo": "onnx-community/bge-m3-ONNX",
-      "revision": "25b9af8e87a38eb120cfe87125383677b9cd309e",
-      "license": "MIT (upstream)",
-      "dims": 1024,
-      "maxTokens": 8192,
-      "files": [
-        {
-          "path": "model_int8.onnx",
-          "sha256": "2237f770aad5c71bbc1fc2d361a57f9a37400574cc9eff32626f0cdb49234730",
-          "bytes": 568479395
-        },
-        {
-          "path": "tokenizer.json",
-          "sha256": "249df0778f236f6ece390de0de746838ef25b9d6954b68c2ee71249e0a9d8fd4",
-          "bytes": 17082799
-        },
-        {
-          "path": "config.json",
-          "sha256": "70dae5884ced999af00244f776ac9eaa71538d68497d3d6a6091e0318cd32905",
-          "bytes": 658
-        },
-        {
-          "path": "tokenizer_config.json",
-          "sha256": "b87c8703482b0300d3da30e201519aa641f6a450f5eb5bf1e624afbf70c74d80",
-          "bytes": 1203
-        },
-        {
-          "path": "special_tokens_map.json",
-          "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
-          "bytes": 964
-        }
-      ]
     }
   },
-  "tests": {
-    "command": "node --test --test-concurrency=4",
-    "platform": "Linux x64",
-    "node": "24.24.0",
-    "tests": 562,
-    "passCount": 560,
-    "fail": 0,
-    "skipped": 2,
-    "details": "STATUS.md",
-    "windowsRC3": "REPORTS/test-results.json"
-  },
-  "privacy": {
-    "publicScanner": "tests/privacy-scan.mjs",
-    "findings": 0,
-    "manualNaturalLanguageReview": true,
-    "note": "Generic scan and targeted checks for local identifiers. Historical RC reports describe the original manual reviews."
-  },
-  "knownExistingIssues": [],
-  "excludedFromRelease": [
-    "node_modules/",
-    "runtime/",
-    "models/embedding/",
-    ".git/",
-    "real memory directories and vector indexes",
-    "logs, backups, credentials, real persona files"
-  ],
-  "fileManifest": "REPORTS/FILE_MANIFEST.sha256",
-  "fileManifestNote": "FILE_MANIFEST.sha256 includes MANIFEST.json but excludes itself; MANIFEST.json excludes itself and FILE_MANIFEST.sha256 from fileHashes to avoid recursion.",
-  "fileCount": 215,
-  "totalBytes": 2800784,
+  "fileManifest": "FILE_MANIFEST.sha256",
+  "fileCount": 216,
+  "totalBytes": 3013851,
   "fileHashes": {
     ".gitattributes": {
       "bytes": 139,
@@ -809,104 +523,56 @@
       "sha256": "a60ce36dc0f573b79968d5bb17eea607042e3ae32f8d9c837a739953e9db8fb1"
     },
     "ARCHITECTURE.md": {
-      "bytes": 13037,
-      "sha256": "bc65b9732c5d7b63e0168f2d861369f32ffa992878df2a82b46a45ac98a750ea"
+      "bytes": 13463,
+      "sha256": "6641d4a3c689e39bca441c44a410ca8893167b7c11d452387da4e19eae0c8cd9"
     },
     "CHANGELOG.md": {
-      "bytes": 12117,
-      "sha256": "159a87da9b9fdfda91e86a1ba872de82c6243d4be18425c9c3de8989d3417bf0"
+      "bytes": 834,
+      "sha256": "ebd0c8bc7156df2d666cd9c2e588ab721552ceac1443d45fc51dd39a4eca41ee"
     },
     "CONTRIBUTING.md": {
       "bytes": 1943,
       "sha256": "6e01c4defc4075f4bf8a6f2e78d233e1464248f15138ca31c8c3e9b2ae5e2009"
     },
-    "DISASTER_RECOVERY.md": {
-      "bytes": 8568,
-      "sha256": "2799f097fcfcfb223e23f52033c5bc8f34975109ba7a3c218be6213cd7f84dfe"
-    },
     "INSTALL.md": {
-      "bytes": 11420,
-      "sha256": "34271e45d1198c29b513e8a6831059180eeeaf8f348f6013e6ab3e7f616e17d1"
+      "bytes": 11105,
+      "sha256": "5374b329be91419d7783873de2ddfdd5332e18c82d1e64313d1aebb88dde4087"
     },
     "INSTALL_FOR_DSH.md": {
-      "bytes": 8076,
-      "sha256": "d9e23c0a02558b0f121c3a5b10cf4075df62409956943cb7e2be2ccae5e39545"
+      "bytes": 8033,
+      "sha256": "26aa043a0cf26ac0a598c97785c3698984a9a303589645b86dad0d8a073b5e7e"
     },
     "LICENSE": {
       "bytes": 1086,
       "sha256": "79b363e6f7be94634635309713567eef933def6ad574b9583d90c4335e66af81"
     },
-    "PUBLISH-CHECKLIST.md": {
-      "bytes": 911,
-      "sha256": "215f93cb8a9b7633fda12026c889f70c28fdd693397f2b856087faff8b538210"
-    },
     "README.md": {
-      "bytes": 4873,
-      "sha256": "8388ce63ba52f55fdc6fccf18e25af17adf9e7a54f4e48715ccd71b8fabc167f"
-    },
-    "REPORTS/FEATURE_CONFIG_MATRIX.md": {
-      "bytes": 11926,
-      "sha256": "10105bb6e580cf7ebf9fdbf22c515d0b0a9bbf8ffadfda310c686d110216759c"
-    },
-    "REPORTS/ONLINE_DOWNLOAD_CHECK.md": {
-      "bytes": 1829,
-      "sha256": "aae69d1b6a30c87f01014373a68a19f6c33606637d447f82aa1220b89775c050"
-    },
-    "REPORTS/PRIVACY_SCAN.md": {
-      "bytes": 4669,
-      "sha256": "88a27f1108b96cf6ce62efc34c0a871f87c407cf275a1d95080faf1eecebcd61"
-    },
-    "REPORTS/RC2_CHANGE_SUMMARY.md": {
-      "bytes": 6306,
-      "sha256": "a24eb45f08172410624a4d9dab8ea1b128e63fcd186d7dc319f85db2ff5b8050"
-    },
-    "REPORTS/RC3_CHANGE_SUMMARY.md": {
-      "bytes": 5835,
-      "sha256": "5f1c236c1403de9d2106d402797051b51c2d90c1b59c3d70cb9587c332a9f985"
-    },
-    "REPORTS/REVIEW_GUIDE.md": {
-      "bytes": 685,
-      "sha256": "b78ed7e4aa25a8dfbde1f2a7888a023df7bf61a4985561539a1060b21b7a7b17"
-    },
-    "REPORTS/SANITIZATION_CHANGELOG.md": {
-      "bytes": 16057,
-      "sha256": "e8d0cdfd3531738b51e34c5eeb696afc8bd665d31bc3b54381c962ff6b62f7c5"
-    },
-    "REPORTS/TEST_REPORT.md": {
-      "bytes": 9759,
-      "sha256": "1097e5f2575c6d31acfe43ab011ba64e8a7fb81d8e9c854b1dc4d287c9c3e897"
-    },
-    "REPORTS/test-results.json": {
-      "bytes": 3162,
-      "sha256": "d9726f081ea076493f1e5ffda6ac5164dd8cdd6c51bea698ec47063845b7472b"
+      "bytes": 2639,
+      "sha256": "4bc64b6223be407a6611d00861e92c2b703c67e4decc9e4d3590d2a705f2879d"
     },
     "SECURITY.md": {
-      "bytes": 3118,
-      "sha256": "8902ea29f7a68e433a06993dde7234fc07932543d4d55f8c80278ad6d169d3d1"
-    },
-    "STATUS.md": {
-      "bytes": 1091,
-      "sha256": "01cc13fbddc4f25061b2d79bc0ebcca0796e55e3fd0a6d45611f0dec5bda33ea"
+      "bytes": 3035,
+      "sha256": "a3eb2c05583079126d2edc830a88f27091f80b6f39a97604b0ee1b4dd9c89b0a"
     },
     "THIRD_PARTY_NOTICES.md": {
       "bytes": 3541,
       "sha256": "7d9aaeebf47fae38b02f199c1690f4be9dcdadffe4e05dd43bd3ab4e1fa0e298"
     },
     "UPSTREAM_LICENSE_NOTICE.md": {
-      "bytes": 1135,
-      "sha256": "edc2fb08c81befbc6bef4bc07c78e2fbb5627bb101259e3655630e97abd1cd61"
+      "bytes": 1123,
+      "sha256": "be71a8f217f4e5f3f9d1f4e856df4ee321719ecad03eba1719eb918305806602"
     },
     "cordis.patch.yml": {
-      "bytes": 6163,
-      "sha256": "0b06cc1ec9bb3cd99e694c16480202386b6c62808050cde73ef2f0802810a313"
+      "bytes": 6202,
+      "sha256": "298cb1cb969a3330a71677ff32f696ef6c1a49df1d094f638fbf695ee7ef6c76"
     },
     "docs/configuration.md": {
-      "bytes": 11544,
-      "sha256": "1c44f848e94d9ed6910c09764edd0d49934364dc3c3d8f241326cffed1ba5da5"
+      "bytes": 11418,
+      "sha256": "cc2c620e790297c87b443326b782b884ba654381699dd20148206d4294624415"
     },
     "docs/data-format.md": {
-      "bytes": 6502,
-      "sha256": "3912253fe7cc17d116611aef06b964c5a24d71c4cc4463a007aade3bd031a493"
+      "bytes": 6463,
+      "sha256": "a240e859a2a7ccde19457827a5c6b07d232d46becf4bc8e7ba9a3566203dd22a"
     },
     "docs/licenses/dsh-memory-MIT.txt": {
       "bytes": 1080,
@@ -925,8 +591,8 @@
       "sha256": "42100d100afdbd5dd0f7483af301962f06c2bb117c9780046018732132e1ab4e"
     },
     "examples/config.example.yml": {
-      "bytes": 4769,
-      "sha256": "aec573df9cc9d94d9203c36df8b784b5f21f98e72f6175efafca05e11936829d"
+      "bytes": 4884,
+      "sha256": "544deba5d1ff3da70f5b58fa6f94e59bee32f89a4ab1c7c19e2e7fd90b0f2469"
     },
     "examples/demo-memory/memories-feiyu/archive/raw_memories.md": {
       "bytes": 707,
@@ -1009,8 +675,8 @@
       "sha256": "921502c931f6e3961123d6a0d6da2e8cc47f7d212b304cbf99bb75e29d114003"
     },
     "install/config.template.yml": {
-      "bytes": 4871,
-      "sha256": "cb5c0231cf67641393ba44ce31d7fcd0d6ede11e2ffabc8a0c526359391870d6"
+      "bytes": 4908,
+      "sha256": "d7b0103568ade9ede922291236adf6bfa8dd26ff7fed38c0cbc2a1b13dffc369"
     },
     "install/configure-profile.mjs": {
       "bytes": 34213,
@@ -1061,28 +727,32 @@
       "sha256": "35444e30b5042ccf9e1de98e36e7de0502f615317b826ebb092cf034cc178f7a"
     },
     "lib/client.js": {
-      "bytes": 140987,
-      "sha256": "d2321cf19bfa8afc2656c20fff190f36eeaecaf60d39f07930613639caae56d6"
+      "bytes": 153084,
+      "sha256": "091cfe2c332e23e5c5b696b35e8b836ac90a0f565dc4d448388e4ce43cffdfdd"
     },
     "lib/config.js": {
-      "bytes": 24023,
-      "sha256": "64f65c588a84744d99646ad449cfbe1eb9a51d2da273b8cdaeacde6ae11cf07d"
+      "bytes": 24378,
+      "sha256": "d20f3e41f7419dab64803d40e6e2563916a534690e83be16b96c0837aa8c8a7f"
     },
     "lib/core.js": {
       "bytes": 32362,
       "sha256": "d4b094aae442b4ebccbf3780eb8a55ed482a4067d8537f607aa49c4cfb7893ba"
     },
     "lib/curator.js": {
-      "bytes": 101083,
-      "sha256": "1b839452fd79b454f95798083fadb81a270323cea85232d8a35ebf58dc30436b"
+      "bytes": 108518,
+      "sha256": "f3090120d7faa23b78e0ea97cd88d0389199db576cc182dd1991722f6b6f00ce"
     },
     "lib/deepmem.js": {
-      "bytes": 105632,
-      "sha256": "ba1a64b180b097bb1a938f3647b2368af1cd2a9adaa959600cb25e41f026f7bf"
+      "bytes": 153254,
+      "sha256": "f2e43a5c7a6a68fea3b3516b391b657be4d4536d55bf8cb5622d6e4b4668db16"
+    },
+    "lib/diary.js": {
+      "bytes": 5890,
+      "sha256": "79b3d50548a3d3b6503d965e94e6f18e46269490e312c7370104f561322c27df"
     },
     "lib/dreaming.js": {
-      "bytes": 83410,
-      "sha256": "af0c05ad8fb417d23d768f9daa71da9f896290c602052d10625829966c58b9ab"
+      "bytes": 86088,
+      "sha256": "7336924ce531634c95a45b1db97e575ad1d5a51fe181cbd9d7d3aa4991b5f902"
     },
     "lib/embedding/client.js": {
       "bytes": 14162,
@@ -1093,20 +763,20 @@
       "sha256": "27cd620b90a8fd4d8168d92579edb13fc0dce06b42bebf98629793152ad53bc2"
     },
     "lib/embedding/index-store.js": {
-      "bytes": 13253,
-      "sha256": "314a3066d2fbb467f00850895b202e2e7fa23f5b45ff5d4f7935a743247d1d11"
+      "bytes": 13313,
+      "sha256": "9790eacdb62984a9394fdab46a2f1aa0f5a55e11b94c573abfb2ca48d8207173"
     },
     "lib/embedding/retriever.js": {
-      "bytes": 8813,
-      "sha256": "db909f80f0ae8170f2d87ee338c9006803e92cac8b201e10dac272607de5e35d"
+      "bytes": 8867,
+      "sha256": "d1c172c5da702b311dcecbc064293c4cb65a76ed07e42d2093c90bdafc53316a"
     },
     "lib/feiyu.js": {
       "bytes": 8370,
       "sha256": "3d94e61c58654f748f1ce4439fec9fe92178fa2746bc1830eaa281bedcb1547c"
     },
     "lib/index.js": {
-      "bytes": 236668,
-      "sha256": "fb739572ab11fa001b8872cb9d7b0753930a0f851be5b84fc4b88f52fdfaf332"
+      "bytes": 243352,
+      "sha256": "35b8c5fbe5b8da0b43f5e6302a830b304063da30939986e5f5606d7c67747297"
     },
     "lib/injection.js": {
       "bytes": 38920,
@@ -1121,8 +791,8 @@
       "sha256": "3da0f46b66f1b11a88d99216ff973bca74b929f7e96c152dc3e04c4d60f5654e"
     },
     "lib/memoir.js": {
-      "bytes": 20379,
-      "sha256": "c7c96863b96a8615faa86db93711d840f6ee43f58206932603cf0ccfdd6c291c"
+      "bytes": 20930,
+      "sha256": "a3b577c19562f5dabe95beca3410e82575c67276af1191fac7b8717f64148708"
     },
     "lib/rebuild-core.js": {
       "bytes": 28385,
@@ -1141,8 +811,8 @@
       "sha256": "2669ce16192097805ba51e38981bdaf91f7537403925fdf3c6a73b1fde6ff5aa"
     },
     "lib/store.js": {
-      "bytes": 109090,
-      "sha256": "1e2ecde1f623e072d5b306aa42a1b9fecb7de04125a4ed732d06ba55acc2f033"
+      "bytes": 109719,
+      "sha256": "d84c4a2d4301658b7f108ce712d20f96262e2c69d192d9f2d3ad6970c80465cd"
     },
     "lib/summary.js": {
       "bytes": 15831,
@@ -1161,8 +831,8 @@
       "sha256": "57a2509fa78b72e85c0d65d7316e4800a6f082e2494fb474b0f42b39e0c4c93b"
     },
     "lib/unified.js": {
-      "bytes": 32124,
-      "sha256": "4d90af8f90568cfe2b1793532e550ca835d0c1de60610e94acfd31af9bd445c3"
+      "bytes": 32786,
+      "sha256": "5b8b8494486f27a5f01a12c7b10093591d5a26e4935660b1ca9576221bd4b5d3"
     },
     "lib/usage.js": {
       "bytes": 13558,
@@ -1177,8 +847,8 @@
       "sha256": "f7399ed0df0014a8f2e711b2ea223976c17999480efdbae989b210360017a587"
     },
     "package.json": {
-      "bytes": 2249,
-      "sha256": "4539839fc9f2f17f9f09a0121e20b0629188c74e42138f378686508ce4f4ecd5"
+      "bytes": 2144,
+      "sha256": "cedc166a03e84d071d323fc55f94170796a29f4952c3361378f608f0e153c47d"
     },
     "pnpm-lock.yaml": {
       "bytes": 1187,
@@ -1320,6 +990,10 @@
       "bytes": 5419,
       "sha256": "6e09778a4f6c6b4ebb506d1d4118380a740d1eac6228151ac13abfb7950798d4"
     },
+    "test/citation-archive.test.js": {
+      "bytes": 16351,
+      "sha256": "86b58902d96abdc3f7a6b39de22b3f2f7d0622ca0628bbd25bdb75e1a570e965"
+    },
     "test/client.test.js": {
       "bytes": 15477,
       "sha256": "7c8d9dc34a74307fb6f7839d7b735476af380968d17da063300ac801cdf414e3"
@@ -1368,17 +1042,25 @@
       "bytes": 6787,
       "sha256": "563e460955082a4c99b9feb1efa428b300a6d4dab89486ce14d7e94aec948d6a"
     },
+    "test/deep-consolidation-batch.test.js": {
+      "bytes": 27286,
+      "sha256": "65f89b0dc0476220a2eeabd29bc70674cb46040c306a1fc44e0ab15dccd1dd23"
+    },
     "test/deep-integration.test.js": {
       "bytes": 6323,
       "sha256": "307ff736a2da7af2a6f1e5ec40201a96f2f5edbba2c903daae69ed25d590145a"
     },
     "test/deepmem.test.js": {
-      "bytes": 22987,
-      "sha256": "9d7f74e9ee21e561fde7a913855f9614920ffb3018b61550445f562849c3df11"
+      "bytes": 24205,
+      "sha256": "adcb19f788e9b2406abbd25b24291745cb5fcde50ca67d67fac5db576f17e088"
     },
     "test/diagnostics-232.test.js": {
       "bytes": 8774,
       "sha256": "7e673a46637edb2cbe8f38c037f94571600ff410d280f72853d1328239479f1b"
+    },
+    "test/diary.test.js": {
+      "bytes": 17159,
+      "sha256": "596a21b4fc4443ded9287b1ec11e7b93e196d1ba219ed0d18e59f982c5e2052d"
     },
     "test/digest.test.js": {
       "bytes": 2031,
@@ -1397,8 +1079,8 @@
       "sha256": "439be74f55ab26a33c177fae2467e9c273d261721f5c86f74547e2fd1f55d147"
     },
     "test/dreaming.test.js": {
-      "bytes": 19569,
-      "sha256": "790e44681f602fa8475946f95df22d39b42ede6c5f6b67644cbcf2e32957a559"
+      "bytes": 20371,
+      "sha256": "36e4b8f203ad0c6416fa3f8751cb5103732226458adc9d9c5e37894d8a642791"
     },
     "test/embedding-230.test.js": {
       "bytes": 20833,
@@ -1501,8 +1183,12 @@
       "sha256": "979a0b53c851db542a44fbddb9cef8611de3ac493b9ce45f770c5096086e70d0"
     },
     "test/long-term-curator.test.js": {
-      "bytes": 15622,
-      "sha256": "d24f9144571fa19b361c957eb4f67a145d15f09d9d9b30af1870cd255f484165"
+      "bytes": 16559,
+      "sha256": "62010642680870409d6fb7b996d0d57835f564c0d9329ed7d8eb27e80ce7cb97"
+    },
+    "test/long-term-trigger.test.js": {
+      "bytes": 19188,
+      "sha256": "89baa0dd2f9f629507209fd7841b9610c8a1abedf8c93534eaae348519c00325"
     },
     "test/long-term.test.js": {
       "bytes": 7608,
@@ -1510,7 +1196,7 @@
     },
     "test/manifest.test.js": {
       "bytes": 4115,
-      "sha256": "7cf0c2fe33adcfed304a8244bc9c9377baddb142c89fb168395e552ced3d9f31"
+      "sha256": "2835ef66b0f3380e7e591b54a7d5c73431e51d3e59b97eaa0bad770fc2fd298f"
     },
     "test/memoir.test.js": {
       "bytes": 5408,
@@ -1528,6 +1214,10 @@
       "bytes": 7492,
       "sha256": "1fc9c659fe0a06fba7c10cdc37d1d59cf47d3ed98d69a534d87f5a5e0b2fd800"
     },
+    "test/real-vector-consolidation.test.js": {
+      "bytes": 6447,
+      "sha256": "c0eb696ad4ded2f1479f4ea286017b9ed0782779ec087e36d10119ad9ba8f0eb"
+    },
     "test/rebuild-232.test.js": {
       "bytes": 9835,
       "sha256": "965c19c13b7986f1dfe4b112b5d8022adce7cdedca69ad297eb11b88da728209"
@@ -1543,6 +1233,10 @@
     "test/recovery-232.test.js": {
       "bytes": 7662,
       "sha256": "8936d652ef7eb35a67175cd52b8f225aa03fb67be831045802b4dc234fd037c9"
+    },
+    "test/release-2.4.2-final-regression.test.js": {
+      "bytes": 17126,
+      "sha256": "344379e2f8385961e4aeae88ceeb3187d1c522294cceca48307664508970574d"
     },
     "test/reliability.test.js": {
       "bytes": 10565,
@@ -1560,13 +1254,21 @@
       "bytes": 5400,
       "sha256": "939e6f2ad5c992d40ba7585327e3ca9842313ffe0b5743c0e5330392cf66f9db"
     },
+    "test/revision-2.4.2-acceptance.test.js": {
+      "bytes": 29316,
+      "sha256": "2e4018464146edeec1f1a4204bb5e738309d36c974f2601b3a4ea4a04b920fee"
+    },
+    "test/revision-2.4.2-repro.test.js": {
+      "bytes": 10442,
+      "sha256": "ab37b7e73569f78eceee4d3488bb7d4e7f4d1647ff8bfa6c9610033ef623ac42"
+    },
     "test/route.test.js": {
-      "bytes": 11312,
-      "sha256": "85f506f3b8eca41cedb57c88869c3b6c8d9bfb0c1753fa2adb90882a1fef475b"
+      "bytes": 13984,
+      "sha256": "96ae52294b68b6d3eee925626c8542378836a52cc32e1f079b0609ea34ee0055"
     },
     "test/routes.test.js": {
-      "bytes": 12905,
-      "sha256": "66535aeb3a2c98e43b9a0262dcd069181ee2cfd2730c66455717b66e54c191b1"
+      "bytes": 12940,
+      "sha256": "b13e903a040dacf66705d09ceab82e91155e21c4e4669b78484d80f6d5e6038c"
     },
     "test/search.test.js": {
       "bytes": 3174,
@@ -1578,11 +1280,27 @@
     },
     "test/startup.test.js": {
       "bytes": 4681,
-      "sha256": "3a033ddfe6be5886e9134783411df76f143de809208cfcb47aefc4f696e93f39"
+      "sha256": "d000de8acf0fd343b5ac1f4eb66a3f8c8c7e25a3dab45714d45499a93686741f"
     },
     "test/store.test.js": {
       "bytes": 7482,
       "sha256": "b61a3ecfff631800bca325bf69d00d7c1fca8071c838c591309b93f8c5843c96"
+    },
+    "test/subagent-b-citation.test.js": {
+      "bytes": 9608,
+      "sha256": "17becf0f842b0856c7e96a1077eb20f4fbd38cca52869df24dbe406dae8c65ad"
+    },
+    "test/subagent-b-deep.test.js": {
+      "bytes": 23747,
+      "sha256": "7fe998f16cdcec2621f43613ffdf8ecdec9fd6e9f04318c7e33ae79872856725"
+    },
+    "test/subagent-b-defects.test.js": {
+      "bytes": 13871,
+      "sha256": "83e9b939b22e5cad9a7ebd6c633e4ceecbc32e1e8cddb06ddccad66db44eba07"
+    },
+    "test/subagent-b-trigger.test.js": {
+      "bytes": 16225,
+      "sha256": "cb02d5f65690925a5efc5c6af5264a5a64e9f5c2d3feac9ce887334314fff622"
     },
     "test/sync-structural.test.js": {
       "bytes": 3534,
@@ -1621,8 +1339,8 @@
       "sha256": "86d536aebdf9751e6b009cf3650bf1091fd6efad6d0be2fbbd94de95c66fc56c"
     },
     "test/v2-gpt-round.test.js": {
-      "bytes": 19539,
-      "sha256": "67b6303b57c65a80e1a1d9e33fb0f366ca151caa9ba644bd24e6fa699fdee8fc"
+      "bytes": 19898,
+      "sha256": "88128782f92109987e8145cf976f71af043db4e19123ccf7b07349ef19f8804a"
     },
     "test/v2-hardening.test.js": {
       "bytes": 9882,
@@ -1649,13 +1367,12 @@
       "sha256": "6afcd79dbde1818200895ec3aec65e7927612204bf23db114de754e3263bc3e9"
     },
     "tests/check-package.mjs": {
-      "bytes": 10530,
-      "sha256": "054f6d865c68db7d3eb396e21a4f54c7123d207d04f9bc165f069998b4f16745"
+      "bytes": 10512,
+      "sha256": "2535f51077b0dbfa99341e21cd98587984a2276b25e1c3ec5f52b543c50352aa"
     },
     "tests/privacy-scan.mjs": {
       "bytes": 4054,
       "sha256": "478a1b71400e610c75d61a9c07e00b47c40c85681edc767504a8ffe3d18da2a7"
     }
-  },
-  "generatedAt": "2026-12-29T09:54:24+00:00"
+  }
 }

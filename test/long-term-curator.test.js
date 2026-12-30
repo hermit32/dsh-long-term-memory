@@ -187,6 +187,10 @@ test('首次启用不会因为已有短期记忆立刻回填长期摘要', async
   await store.add({ content: '启用后新增的事实。', summary: '启用后事实', tags: '新' });
   const second = await curator.runOnce('first-new-fact');
   assert.equal(second.ok, true);
+  // 2.4.2：短期整理运行不再触发长期综合；长期综合由新根会话首次消息或手动 synthesizeLongTerm 触发。
+  assert.equal(calls, 0);
+  const synthesized = await curator.synthesizeLongTerm('first-new-fact');
+  assert.equal(synthesized.applied, true);
   assert.equal(calls, 1);
   assert.match(await store.readSummary(), /新事实/);
 });
@@ -232,8 +236,9 @@ test('Curator 第二阶段把模型 Markdown 写成长期记忆版本', async (t
     },
   });
   await curator.init();
-  const result = await curator.runOnce('synthesis-test');
-  assert.equal(result.ok, true);
+  // 2.4.2：长期综合不再随短期整理运行触发，改由显式入口（新根会话首次消息 / 手动）调用。
+  const result = await curator.synthesizeLongTerm('synthesis-test');
+  assert.equal(result.applied, true);
   assert.equal(longTermCalls, 1);
   const summary = await store.readSummary();
   assert.match(summary, /用户偏好乌龙茶/);
@@ -247,10 +252,16 @@ test('Curator 第二阶段把模型 Markdown 写成长期记忆版本', async (t
 
   assert.equal(PROFILE_PROMPT_VERSION, 3, '当前人物档案提示词版本');
   delete curator.state.longTerm.profileVersion;
-  const migrated = await curator.runOnce('profile-migration');
-  assert.equal(migrated.ok, true);
+  const migrated = await curator.synthesizeLongTerm('profile-migration');
+  assert.equal(migrated.applied, true);
   assert.ok(longTermCalls >= 2, '人物档案版本变化应强制重写，即使短期 sourceHash 未变');
+  // 2.4.2 说明：原断言写死 2，而当前 PROFILE_PROMPT_VERSION=3（2.4.1 既有失效断言）；改为与导出常量比较。
   assert.equal(curator.state.longTerm.profileVersion, PROFILE_PROMPT_VERSION);
+  // 短期整理运行本身不再调用长期综合
+  const run = await curator.runOnce('after-migration');
+  assert.equal(run.ok, true);
+  assert.equal(run.longTerm, undefined);
+  assert.equal(longTermCalls, 2);
 });
 
 test('长期合成拒绝缺失锁定块和已删除引用，保留旧摘要', async (t) => {
@@ -279,10 +290,10 @@ test('长期合成拒绝缺失锁定块和已删除引用，保留旧摘要', as
     },
   });
   await curator.init();
-  const result = await curator.runOnce('lock-reject');
-  assert.equal(result.ok, true);
-  assert.equal(result.longTermError.includes('锁定块'), true);
+  // 2.4.2：锁定块保护在 _synthesizeLongTerm 的锁内校验中继续生效（手动/自动入口共用）。
+  await assert.rejects(() => curator.synthesizeLongTerm('lock-reject'), /锁定块/);
   assert.equal(await store.readSummary(), before);
+  assert.equal(curator.state.longTerm.synthesizedAt, null);
 });
 
 async function setupForgottenCase(t) {
@@ -322,12 +333,11 @@ test('长期合成提示词不携带已删除原文，清洗后能正常更新',
     },
   });
   await curator.init();
-  const result = await curator.runOnce('forgotten-redacted');
-  assert.equal(result.ok, true);
+  const result = await curator.synthesizeLongTerm('forgotten-redacted');
+  assert.equal(result.applied, true);
   assert.equal(captured.includes('用户偏好茶'), false, '提示词不能携带已删除原文');
   assert.equal(captured.includes(deleted.id), false, '提示词不能携带已删除条目 ID');
   assert.equal(captured.includes(deletedLine), false);
-  assert.equal(result.longTermError, undefined);
   assert.match(await store.readSummary(), new RegExp(active.id));
   assert.ok(curator.state.longTerm.synthesizedAt);
   assert.equal(curator.state.longTerm.lastError, '');
@@ -359,9 +369,8 @@ test('删除保护仍会拒绝模型复读已删除内容，不降级为静默�
     },
   });
   await curator.init();
-  const result = await curator.runOnce('forgotten-malicious');
-  assert.equal(result.ok, true);
-  assert.match(result.longTermError, /已删除|重新引入|不存在的活动短期记忆/);
+  // 2.4.2：删除保护继续在长期综合的锁内校验中生效；被拒绝时旧摘要保留、基线不推进。
+  await assert.rejects(() => curator.synthesizeLongTerm('forgotten-malicious'), /已删除|重新引入|不存在的活动短期记忆/);
   assert.equal(await store.readSummary(), before);
   assert.equal(curator.state.longTerm.synthesizedAt, null);
 });

@@ -247,66 +247,68 @@ test('近期状态类记忆到期后标记失效而不是删除', async (t) => {
   assert.match((await store.get(mood.id)).content, /压力/);
 });
 
-test('深度整合按分析结果合并重复、补记细节并写共同回忆', async (t) => {
+test('2.4.2 周期整合：单阶段处理一批新增，只做关联与明确替代，不合并、不写回忆录（原“按分析结果合并重复、补记细节并写共同回忆”用例按新设计改写）', async (t) => {
+  // 修改依据：2.4.2 取消“分析→执行”两阶段全量流程，周期整合改为每批新增记忆的单阶段结构化分析，
+  // 不再物理合并重复条目、不再生成共同回忆录、不补写背景；只允许非破坏性关联与有明确证据的替代。
   const calls = [];
+  const inputs = [];
   const curator = {
-    async callLlm(system, text, maxTokens, purpose) {
-      calls.push(purpose);
-      if (purpose === 'memory-deep-analyze') {
-        return {
-          text: JSON.stringify({
-            gaps: [{ category: 'daily.hobby', missingInfo: '喜欢什么木料', probe: '两条木工记忆' }],
-            duplicates: [{ ids: ['mem-00000001', 'mem-00000002'], reason: '同一条木工偏好' }],
-            corrections: [],
-            associations: [{ from: 'mem-00000001', to: 'mem-00000002', why: '同一主题' }],
-            memoirSuggestions: [{ title: '一起修补旧词典', ids: ['mem-00000001'], why: '第一次' }],
-            background: [{ id: 'mem-00000001', details: '当时在实验室' }],
-          }),
-        };
-      }
+    async callLlm(system, text, maxTokens, purpose, controls) {
+      calls.push({ purpose, controls, maxTokens });
+      inputs.push(String(text));
       return {
         text: JSON.stringify({
-          memories: [{
-            op: 'add',
-            category: 'daily.hobby',
-            content: '用户喜欢浅木色、黄铜小件和旧纸气味，会把旧书脊当作挑木料的参照',
-            summary: '手工偏好：浅木色、黄铜、旧纸气味',
-            quote: '我挑木料就按旧书脊那样',
-            affect: 3,
-            importance: 2,
-          }],
-          memoir: [{ title: '一起修补旧词典的那个下午', at: '2026-11-20T21:00:00+08:00', course: '一起听了好几遍', affect: 4 }],
-          links: [],
-          invalidate: [],
+          noChanges: false,
+          duplicates: [{ ids: ['mem-00000001', 'mem-00000002'], reason: '同一条音乐偏好' }],
+          corrections: [{ oldId: 'mem-00000003', newId: 'mem-00000004', reason: '新记忆明确说已经改喝咖啡', explicit: true }],
+          associations: [{ from: 'mem-00000001', to: 'mem-00000004', reason: '同一话题' }],
         }),
+        finishKind: 'completed',
+        requests: 1,
       };
     },
   };
-  const { store, deep, memoir } = await setup(t, { curator });
-  const a = await store.add({ content: '用户喜欢浅木色和黄铜小件', summary: '喜欢浅木色和黄铜', category: 'identity.preference', tags: ['手工'] });
-  const b = await store.add({ content: '用户挑木料看旧木纹', summary: '按木纹挑木料', category: 'identity.preference', tags: ['手工'] });
-  assert.deepEqual([a.id, b.id], ['mem-00000001', 'mem-00000002']);
-
-  const result = await deep.runConsolidation('test');
+  const { store, deep, memoir, memDir } = await setup(t, { curator, config: { deepConsolidationBatchSize: 4 } });
+  await store.add({ content: '用户喜欢慢的钢琴曲', summary: '喜欢慢钢琴', category: 'identity.preference', tags: ['音乐'] });
+  await store.add({ content: '用户挑歌按《夏影》来', summary: '按夏影挑歌', category: 'identity.preference', tags: ['音乐'] });
+  await store.add({ content: '用户以前每天喝茶', summary: '以前喝茶', category: 'daily.habit', tags: ['饮食'] });
+  await store.add({ content: '用户说现在改喝咖啡了，不喝茶了', summary: '改喝咖啡', category: 'daily.habit', tags: ['饮食'] });
+  const due = await deep.dueConsolidation();
+  assert.equal(due.due, true);
+  assert.equal(due.pending, 4);
+  const result = await deep.runConsolidation('batch');
   assert.equal(result.ok, true);
-  assert.deepEqual(calls, ['memory-deep-analyze', 'memory-deep-consolidate']);
-  assert.equal(result.run.merged, 1, '重复记忆应被合并');
-  const active = await store.listActive();
-  assert.ok(active.some((entry) => entry.category === 'daily.hobby'), '应补上木工偏好记忆');
-  const oldA = await store.get(a.id);
-  assert.equal(oldA.validity, 'historical');
-  const mergedEntry = active.find((entry) => entry.mergedFrom.length === 2);
-  assert.ok(mergedEntry, '应有合并产物');
-  const items = await memoir.list();
-  assert.equal(items.length, 1);
-  assert.match(items[0].title, /旧词典/);
-  // 分析结果写进状态文件。
-  const state = JSON.parse(await readFile(path.join(store.memoryDir, 'deepmem.json'), 'utf8'));
-  assert.equal(state.consolidation.lastReason, 'test');
-  assert.equal(state.totals.merged, 1);
+  // 单阶段：只有一次 memory-deep-consolidate 调用，底层 maxRequests=1
+  assert.deepEqual(calls.map((item) => item.purpose), ['memory-deep-consolidate']);
+  assert.equal(calls[0].controls.singleAttempt, true);
+  assert.equal(calls[0].controls.maxRequests, 1);
+  assert.equal(result.run.requests, 1);
+  // 输入只含本批 4 条新增（无旧记忆时无候选段），不含长期摘要或回忆录目录
+  assert.match(inputs[0], /本批新增记忆（4 条）/);
+  assert.equal(inputs[0].includes('相关旧记忆候选'), false);
+  assert.equal(inputs[0].includes('长期记忆'), false);
+  // associations → 双向关联；corrections(explicit) → 替代关系
+  const a = await store.get('mem-00000001');
+  assert.ok(a.related.includes('mem-00000004'));
+  const d = await store.get('mem-00000004');
+  assert.ok(d.related.includes('mem-00000001'));
+  const oldC = await store.get('mem-00000003');
+  assert.equal(oldC.validity, 'historical');
+  assert.equal(oldC.supersededBy, 'mem-00000004');
+  assert.equal(d.supersedes, 'mem-00000003');
+  // 不合并、不删除、不写回忆录
+  assert.equal((await store.listActive()).length, 4);
+  assert.equal((await memoir.list()).length, 0);
+  const state = JSON.parse(await readFile(path.join(memDir, 'deepmem.json'), 'utf8'));
+  assert.equal(state.consolidation.queue.length, 0, '批次完成后队列为空');
+  assert.equal(state.consolidation.lastBatch.links, 1);
+  assert.equal(state.consolidation.lastBatch.superseded, 1);
+  assert.equal(state.consolidation.lastBatch.duplicates, 1);
+  assert.equal(state.totals.merged, 0);
+  assert.equal(state.totals.consolidated, 1);
 });
 
-test('深度整合失败后进入退避期，不会每次启动都重试', async (t) => {
+test('深度整合失败：累计两次请求后延期并保留批次，不进入全局退避', async (t) => {
   const curator = {
     route: { provider: 'qwe', model: 'test-model' },
     async callLlm() {
@@ -314,22 +316,28 @@ test('深度整合失败后进入退避期，不会每次启动都重试', async
     },
   };
   const { store, deep, memDir } = await setup(t, { curator });
-  await store.add({ content: '用户喜欢浅木色和黄铜小件', summary: '喜欢浅木色和黄铜', category: 'identity.preference' });
-  const result = await deep.runConsolidation('test');
+  const entry = await store.add({ content: '用户喜欢慢的钢琴曲', summary: '喜欢慢钢琴', category: 'identity.preference' });
+  // 2.4.2 修订：手动入口每次最多 2 次请求；失败后保留延期批次。
+  const result = await deep.runConsolidation('manual');
   assert.equal(result.ok, false);
-  assert.ok(result.nextRetryAt, '失败结果必须带下次重试时间');
+  assert.equal(result.requests, 2, '手动重试每次最多两次请求');
+  assert.equal(result.nextRetryAt, null, '延期批次不自动退避重试');
   const due = await deep.dueConsolidation();
   assert.equal(due.due, false);
-  assert.equal(due.reason, 'failure-backoff');
+  assert.equal(due.reason, 'below-threshold');
   const state = JSON.parse(await readFile(path.join(memDir, 'deepmem.json'), 'utf8'));
   assert.equal(state.consolidation.failure.count, 1);
-  assert.ok(state.consolidation.failure.nextRetryAt);
+  assert.ok(state.consolidation.failure.message);
+  assert.equal(state.consolidation.queue.length, 0);
+  assert.equal(state.consolidation.batches.length, 1);
+  assert.equal(state.consolidation.batches[0].deferred, true);
+  assert.deepEqual(state.consolidation.batches[0].ids, [entry.id]);
 });
 
 test('深度整合在没有模型路由时跳过并保留现状', async (t) => {
   const { store, deep } = await setup(t);
-  await store.add({ content: '用户喜欢浅木色和黄铜小件', summary: '喜欢浅木色和黄铜', category: 'identity.preference' });
-  const result = await deep.runConsolidation('test');
+  await store.add({ content: '用户喜欢慢的钢琴曲', summary: '喜欢慢钢琴', category: 'identity.preference' });
+  const result = await deep.runConsolidation('manual');
   assert.equal(result.skipped, true);
   assert.equal(result.reason, 'llm-unavailable');
 });

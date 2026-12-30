@@ -31,7 +31,7 @@ function filesUnder(rel) {
 
 const pkg = readJson('package.json');
 check('package name', pkg.name === 'dsh-memory-feiyu', pkg.name);
-check('release version', pkg.version === '2.4.0', pkg.version);
+check('release version', pkg.version === '2.4.2', pkg.version);
 check('license is MIT', pkg.license === 'MIT', String(pkg.license));
 check('no private npm flag', pkg.private !== true);
 check('ESM', pkg.type === 'module');
@@ -47,7 +47,7 @@ check('lockfile pins yaml', /yaml@2\.9\.1/.test(lock));
 
 for (const file of [
   'LICENSE', 'README.md', 'ARCHITECTURE.md', 'INSTALL.md', 'INSTALL_FOR_DSH.md',
-  'DISASTER_RECOVERY.md', 'CHANGELOG.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md',
+  'lib/diary.js', 'CHANGELOG.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md',
   'UPSTREAM_LICENSE_NOTICE.md', 'cordis.patch.yml', 'icon.svg', 'locale/zh.json', 'locale/en.json',
   'lib/index.js', 'lib/client.js', 'lib/embedding/client.js', 'lib/rebuild-core.js',
   'install/install.ps1', 'install/install-embedding.ps1', 'install/configure-profile.mjs',
@@ -100,10 +100,10 @@ for (const file of requiredSource) check(`source ${file}`, exists(file));
 for (const file of [
   'test/installer-profile.test.js', 'test/installer-rollback.test.js',
   'test/repair-summary-index-readonly.test.js', 'test/taxonomy-channel.test.js',
-  'REPORTS/RC2_CHANGE_SUMMARY.md',
+  'test/diary.test.js',
   'test/installer-yaml.test.js', 'test/installer-rollback-safety.test.js',
-  'test/full-snapshot-sequence.test.js', 'REPORTS/RC3_CHANGE_SUMMARY.md',
-]) check(`RC2/RC3 file ${file}`, exists(file));
+  'test/full-snapshot-sequence.test.js', 'test/release-2.4.2-final-regression.test.js',
+]) check(`regression file ${file}`, exists(file));
 
 const configureSource = exists('install/configure-profile.mjs') ? fs.readFileSync(path.join(root, 'install/configure-profile.mjs'), 'utf8') : '';
 check('installer uses yaml parser', /from ['"]yaml['"]/.test(configureSource) && configureSource.includes('parseDocument'));
@@ -142,8 +142,8 @@ if (exists('MANIFEST.json')) {
   check('manifest file hashes resolve', missing.length === 0, missing.join(', '));
   check('manifest file hashes match', mismatched.length === 0, mismatched.join(', '));
   check('manifest excludes itself', !Object.prototype.hasOwnProperty.call(manifest.fileHashes ?? {}, 'MANIFEST.json'));
-  if (exists('REPORTS/FILE_MANIFEST.sha256')) {
-    const rows = fs.readFileSync(path.join(root, 'REPORTS/FILE_MANIFEST.sha256'), 'utf8').trim().split(/\r?\n/).filter(Boolean);
+  if (exists('FILE_MANIFEST.sha256')) {
+    const rows = fs.readFileSync(path.join(root, 'FILE_MANIFEST.sha256'), 'utf8').trim().split(/\r?\n/).filter(Boolean);
     let bad = 0;
     let hasManifest = false;
     for (const row of rows) {

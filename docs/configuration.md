@@ -1,6 +1,6 @@
 # 配置参考
 
-完整配置在仓库根目录 `cordis.patch.yml`（bundle 默认）和 `install/config.template.yml`（安装器写入 profile 的模板）。两份文件都包含 158 个配置键，值来自生产 `2.4.0-2c4.0` 的实际生效配置；模板只把三个路径替换为占位符。
+配置见 `cordis.patch.yml` 和 `install/config.template.yml`。安装器会替换工作区和记忆目录的路径占位符。
 
 带 **⚡** 的键是 `volatile`，可在设置页「记忆设置」中热改；其他键修改后需重启 DSH。机器可读的默认值/键清单见根目录 `MANIFEST.json`。
 
@@ -28,9 +28,9 @@
 
 ## 3. 注入预算
 
-生产配置中下列注入上限为 `0`（不限）：
+默认配置中下列注入上限为 `0`（不限）：
 
-| 字段 | 生产值 | 说明 |
+| 字段 | 默认值 | 说明 |
 |---|---:|---|
 | `scopeMaxBytes` ⚡ | 0 | 工作区长期摘要注入字节上限；0 = 不限 |
 | `scopeMaxTokens` ⚡ | 0 | 同上，token 计 |
@@ -40,7 +40,7 @@
 | `indexMaxTokens` ⚡ | 0 | 同上，token 计 |
 | `injectIndex` ⚡ | true | 是否注入短期索引 |
 | `contextBudgetRatio` | 0 | 模型上下文比例预算；0 = 不按窗口比例封顶 |
-| `contextBudgetHardRatio` | 0 | 硬比例上限；生产为 0 |
+| `contextBudgetHardRatio` | 0 | 硬比例上限；默认为 0 |
 | `fallbackContextTokens` | 8192 | 启用比例预算但读不到窗口时的回退值 |
 | `autoSummary` ⚡ | true | 允许自动演化长期记忆 |
 | `maxSnapshotsPerSession` ⚡ | 8 | 兼容保留字段，不再作为累计次数上限 |
@@ -50,7 +50,7 @@
 
 ## 4. 容量与版本
 
-| 字段 | 生产值 | 说明 |
+| 字段 | 默认值 | 说明 |
 |---|---:|---|
 | `maxActiveMemories` ⚡ | 500 | 活跃短期记忆条数上限 |
 | `rawArchiveMaxBytes` | 900000 | 短期记忆文件容量上限 |
@@ -60,7 +60,7 @@
 
 ## 5. Curator 与长期综合
 
-| 字段 | 生产值 | 说明 |
+| 字段 | 默认值 | 说明 |
 |---|---:|---|
 | `curatorEnabled` | true | 自动整理总开关 |
 | `curatorThresholdTurns` | 20 | 工作区未整理完整回合阈值 |
@@ -86,7 +86,7 @@
 
 ## 6. 有效命中与浮动核心
 
-| 字段 | 生产值 | 说明 |
+| 字段 | 默认值 | 说明 |
 |---|---:|---|
 | `hitStatsMode` ⚡ | observe | 只统计，不参与自动淘汰 |
 | `usageHalfLifeDays` ⚡ | 30 | 活跃度半衰期 |
@@ -102,7 +102,7 @@
 
 ## 7. Dreaming 与 Deep
 
-| 字段 | 生产值 | 说明 |
+| 字段 | 默认值 | 说明 |
 |---|---:|---|
 | `dreamingEnabled` ⚡ | true | Dreaming 开关 |
 | `dreamingIntervalHours` | 24 | 间隔触发 |
@@ -124,18 +124,21 @@
 | `deepMaxOutputTokens` / `Cap` | 4000 / 12000 | 输出预算与上限 |
 | `deepRunsPerHour` | 2 | 每小时上限 |
 | `deepConsolidationEnabled` ⚡ | true | 周期整合开关 |
-| `deepConsolidationIntervalHours` | 72 | 周期整合间隔 |
-| `deepConsolidationMinEntries` | 12 | 周期整合新增阈值 |
+| `deepConsolidationIntervalHours` | 72 | 兼容旧配置，已停用 |
+| `deepConsolidationMinEntries` | 12 | 兼容旧配置，已停用 |
 | `deepConsolidationRunsPerDay` | 2 | 周期整合每天上限 |
+| `deepConsolidationBatchSize` | 15 | 每批新增短期记忆数 |
+| `deepConsolidationCandidateMax` | 20 | 每批历史候选上限 |
+| `deepConsolidationInputMaxBytes` | 24000 | 单批输入字节预算 |
 | `deepTransientTtlHours` | 720 | 近期状态默认时效 |
 | `deepMemoirEnabled` ⚡ | true | 深度回忆录补全 |
 | `memoirEnabled` ⚡ | true | 共同回忆录 |
-| `memoirMaxItems` / `memoirItemMaxBytes` | 400 / 2400 | 回忆录容量 |
+| `memoirMaxItems` / `memoirItemMaxBytes` | 400 / 2400 | 旧条数参数不再限制日记存储，后者限制单条大小 |
 | `archiveRecallLimit` ⚡ | 20 | 冷库默认回忆条数 |
 
 ## 8. 检索、向量与模型辅助
 
-| 字段 | 生产值 | 说明 |
+| 字段 | 默认值 | 说明 |
 |---|---:|---|
 | `retrievalEnabled` ⚡ | true | 相关性召回 |
 | `retrievalMaxBytes` / `MaxTokens` ⚡ | 24000 / 6000 | 召回注入预算 |
@@ -165,9 +168,9 @@
 | `embeddingDim` | 1024 | 向量维度 |
 | `embeddingModelTag` / `Version` | bge-m3-onnx-int8 / v1 | 索引模型标识 |
 | `forgetSimilarityThreshold` | 0.55 | 已删除内容近似阈值 |
-| `assistedEnabled` ⚡ | false | 模型辅助检索正式开关（生产关闭） |
+| `assistedEnabled` ⚡ | false | 模型辅助检索正式开关（默认关闭） |
 | `assistedShadow` ⚡ | true | 影子诊断（不改变正式注入） |
-| `assistedTriggerMode` ⚡ | always | 生产影子触发方式 |
+| `assistedTriggerMode` ⚡ | always | 默认影子触发方式 |
 | `assistedProvider` ⚡ | deepseek-account | 辅助通道（影子不切换正式渠道） |
 | `assistedModel` ⚡ | deepseek-flash | 辅助模型 |
 | `assistedReasoningEffort` ⚡ | off | 辅助推理强度 |
@@ -180,7 +183,7 @@
 
 ## 9. 后台模型渠道（不可省略）
 
-| 字段 | 生产值 | 说明 |
+| 字段 | 默认值 | 说明 |
 |---|---|---|
 | `memoryModelProvider` ⚡ | deepseek-account | 后台记忆任务白名单渠道 |
 | `memoryModel` ⚡ | deepseek-flash | 后台模型 |
@@ -210,7 +213,5 @@ dreamingMaxOutputTokensCap ≥ dreamingMaxOutputTokens
 - **安装时**：`install/install.ps1 -Workspace <绝对路径>` 自动替换占位符，写入完整配置；
 - **安装后**：在 profile 的 `cordis.patch.yml` 修改 `- id: dsh-memory-feiyu` 条目，然后重启 DSH；
 - **热改**：设置页「记忆设置」只修改 volatile 键；
-- **不要**手工复制生产 `cordis.patch.yml` 到公开包；其中包含机器路径和私人工作区名；
-- 修改后可用 `node install/configure-profile.mjs` 重新生成，但会以模板值覆盖该条目，先备份原条目。
 
 本版本不包含任何真实凭据；模型认证使用 DSH 的账号机制，不写入本插件配置。

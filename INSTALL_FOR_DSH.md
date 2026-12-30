@@ -10,7 +10,7 @@
 - `DSH_HOME`：默认 `$env:DSH_HOME`，否则 `%USERPROFILE%\.dsh`；
 - 可选：`MODEL_DIR`（已有 BGE-M3 ONNX INT8 目录）、`WHEEL_DIR`（离线 Python wheel 目录）。
 
-不要把已有生产工作区当作新安装的测试工作区。若用户要求升级现有安装，先备份 `memoryDir` 与 profile 配置，再按同样流程运行；不要执行历史迁移、历史重建、深度回填。
+不要把已有生产工作区当作新安装的测试工作区。若用户要求升级现有安装，先确认现有路径，再按同样流程运行；不要执行历史迁移、历史重建、深度回填。
 
 ## 1. 预检
 
@@ -114,7 +114,7 @@ node (Join-Path $PluginDir 'install\verify-embedding.mjs')
 - `cordis.patch.yml` 中只有一个 `dsh-memory-feiyu` 条目；
 - `privateWorkspace` = 用户工作区，`memoryDir` = 用户记忆目录；
 - `embeddingEnabled: true`；
-- `assistedEnabled: false`、`assistedShadow: true`（保持生产配置）；
+- `assistedEnabled: false`、`assistedShadow: true`；
 - `verify-embedding.mjs` 输出 `ok: true`、`dim: 1024`；
 - 模型文件 SHA-256 与 `install/model-manifest.json` 一致。
 

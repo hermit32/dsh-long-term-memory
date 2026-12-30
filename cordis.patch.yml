@@ -1,7 +1,7 @@
-# dsh-memory-feiyu bundle patch — v2.4.0
+# dsh-memory-feiyu bundle patch — v2.4.2
 #
-# 本文件是默认安装配置，按生产环境 2.4.0-2c4.0 的实际生效值生成：
-#   - 当前启用的功能默认启用；实验性 assisted 仍保持关闭（assistedShadow 保持生产中的影子观察）。
+# 默认工作区配置
+#   - 当前启用的功能默认启用；实验性 assisted 仍保持关闭（assistedShadow 仅观察）。
 #   - 当前关闭的 assistedEnabled 保持 false，不改变提示词或算法。
 #   - 三个工作区路径是通用占位值，安装前必须改成你的私有工作区（绝对路径）。
 #   - 向量 Python / worker / 模型目录省略，由插件按仓库根目录自动解析；
@@ -115,6 +115,9 @@
         deepConsolidationIntervalHours: 72
         deepConsolidationMinEntries: 12
         deepConsolidationRunsPerDay: 2
+        deepConsolidationBatchSize: 15
+        deepConsolidationCandidateMax: 20
+        deepConsolidationInputMaxBytes: 24000
         deepTransientTtlHours: 720
         deepMemoirEnabled: true
         deepMemoirMinSignals: 2

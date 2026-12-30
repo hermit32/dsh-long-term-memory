@@ -213,7 +213,7 @@ test('Dreaming 的具体晋升 ID 与理由会进入长期合成输入', () => {
   assert.equal(input.promotions, 1);
 });
 
-test('Dreaming 把 promotions 传给长期合成，而不是只计数', async (t) => {
+test('Dreaming 把 promotions 持久化为提名队列，而不是只计数（2.4.2：不再立即调用长期合成）', async (t) => {
   const { memoryDir } = await newStore(t);
   const store = new MemoryStore({ memoryDir, now: fixedNow(), idFactory: sequenceIds() });
   await store.init();
@@ -243,9 +243,14 @@ test('Dreaming 把 promotions 传给长期合成，而不是只计数', async (t
   dreaming.route = { provider: 'stub', model: 'stub' };
   await dreaming.init();
   await dreaming.runOnce('promotions', { force: true });
-  assert.equal(captured.length, 1);
-  assert.equal(captured[0].options.promotions[0].id, activeIds[0]);
-  assert.equal(captured[0].options.promotions[0].why, '重要经历');
+  // 2.4.2：提名入队（含理由），长期综合改由新根会话首次消息或手动触发时消费
+  assert.equal(captured.length, 0, 'Dreaming 不应直接调用长期综合');
+  const nominations = dreaming.listNominations();
+  assert.equal(nominations.length, 1);
+  assert.equal(nominations[0].id, activeIds[0]);
+  assert.equal(nominations[0].why, '重要经历');
+  dreaming.acknowledgeNominations([activeIds[0]]);
+  assert.equal(dreaming.listNominations().length, 0);
 });
 
 test('热度变化（命中次数/最后命中时间）可以触发 Dreaming', async (t) => {

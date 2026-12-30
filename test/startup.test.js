@@ -63,7 +63,7 @@ test('所有 volatile 配置以 Ref 传入时插件能正常加载（回归：de
   const { ctx, tools, routes } = fakeContext();
   await apply(ctx, withRefs(base));
   assert.equal(tools.size, 20, '二十个工具都应该注册成功');
-  assert.equal(routes.size, 11, '记忆接口应全部注册');
+  assert.equal(routes.size, 12, '记忆接口应全部注册');
   const runtime = JSON.parse(await readFile(path.join(memoryDir, 'runtime.json'), 'utf8'));
   assert.equal(runtime.packageVersion, PKG_VERSION);
   assert.equal(runtime.status, 'ok');

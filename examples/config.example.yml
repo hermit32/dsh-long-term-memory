@@ -1,4 +1,4 @@
-# v2.4.0 独立演示工作区。使用前请检查三个路径，勿覆盖已有配置。
+# v2.4.2 独立演示工作区。使用前请检查三个路径，勿覆盖已有配置。
 - id: dsh-memory-feiyu
   name: dsh-memory-feiyu
   config:
@@ -104,6 +104,9 @@
     deepConsolidationIntervalHours: 72
     deepConsolidationMinEntries: 12
     deepConsolidationRunsPerDay: 2
+    deepConsolidationBatchSize: 15
+    deepConsolidationCandidateMax: 20
+    deepConsolidationInputMaxBytes: 24000
     deepTransientTtlHours: 720
     deepMemoirEnabled: true
     deepMemoirMinSignals: 2

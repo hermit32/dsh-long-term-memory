@@ -126,41 +126,66 @@ test('推理强度记忆按 provider/model 隔离：1017 不支持不影响 1214
   assert.equal(calls.at(-1).effort, 'low', '切换模型后必须重新发送 1214 支持的推理强度');
 });
 
-test('失败退避按路由隔离：换模型后不会被旧失败挡住', async (t) => {
-  const { dir, store, memoir } = await tempMemory(t);
-  let route = DEV_SESSION_MODEL;
+test('失败批次延期不阻塞后续自动批次：不再使用全局 failure-backoff', async (t) => {
+  const { store, memoir } = await tempMemory(t);
+  let calls = 0;
   const curator = {
-    routeProvider: () => route,
-    route: DEV_SESSION_MODEL,
-    async callLlm() { throw new Error('provider down'); },
+    route: { provider: 'qwe', model: 'deepseek-v4.1-flash-1017' },
+    async callLlm(system, text) {
+      calls += 1;
+      const batchSection = String(text).split('## 相关旧记忆候选')[0];
+      if (batchSection.includes('失败批次')) throw new Error('provider down');
+      return { text: JSON.stringify({ noChanges: true }), finishKind: 'completed', requests: 1 };
+    },
   };
-  const deep = new DeepMemoryService({ store, memoir, curator, config: {} });
+  const deep = new DeepMemoryService({ store, memoir, curator, config: { deepConsolidationBatchSize: 2, deepConsolidationRunsPerDay: 100 } });
   await deep.init();
-  await store.add({ content: '用户喜欢浅木色和黄铜小件', summary: '喜欢慢旧书', category: 'identity.preference' });
-  const failed = await deep.runConsolidation('test');
+  await store.add({ content: '失败批次 A', summary: '失败 A', category: 'identity.preference' });
+  await store.add({ content: '失败批次 B', summary: '失败 B', category: 'identity.preference' });
+  await store.add({ content: '正常批次 C', summary: '正常 C', category: 'identity.preference' });
+  await store.add({ content: '正常批次 D', summary: '正常 D', category: 'identity.preference' });
+  const failed = await deep.runConsolidation('batch');
   assert.equal(failed.ok, false);
-  const blocked = await deep.dueConsolidation();
-  assert.equal(blocked.reason, 'failure-backoff');
-  route = DEFAULT_MODEL;
-  const afterSwitch = await deep.dueConsolidation();
-  assert.notEqual(afterSwitch.reason, 'failure-backoff', '换路由后不应继续沿用旧退避');
+  assert.equal(failed.requests, 2);
+  const due = await deep.dueConsolidation();
+  assert.equal(due.due, true, '失败批次延期后仍可处理后续队列');
+  assert.notEqual(due.reason, 'failure-backoff');
+  const next = await deep.runConsolidation('batch');
+  assert.equal(next.ok, true);
+  assert.equal(calls, 3, '第一批 2 次失败 + 第二批 1 次成功');
+  const state = JSON.parse(await readFile(path.join(store.memoryDir, 'deepmem.json'), 'utf8'));
+  assert.equal(state.consolidation.queue.length, 0);
+  assert.equal(state.consolidation.batches.length, 1);
+  assert.equal(state.consolidation.batches[0].deferred, true);
 });
 
-test('首次加载只建立整合基线，不立刻全量整合', async (t) => {
+test('首次加载只建立整合基线，不立刻全量整合；基线后的真实新增累计到批次大小才到期', async (t) => {
+  // 2.4.2 修改依据：周期整合改为按真实新增分批（默认 15），不再使用 72 小时间隔与“活跃库 createdAt”计数。
   const { store, memoir } = await tempMemory(t);
-  const deep = new DeepMemoryService({ store, memoir, curator: { callLlm: async () => ({ text: '{}' }) }, config: {} });
-  await deep.init();
+  // 历史记忆先于 2.4.2 启用（模拟升级：基线在服务 init 时建立）
   for (let index = 0; index < 20; index += 1) {
     await store.add({ content: `历史记忆 ${index}`, summary: `历史 ${index}`, category: 'daily.habit' });
   }
+  const deep = new DeepMemoryService({ store, memoir, curator: { callLlm: async () => ({ text: '{"noChanges":true}' }) }, config: {} });
+  await deep.init();
   const first = await deep.dueConsolidation();
   assert.equal(first.due, false);
-  assert.equal(first.reason, 'baseline-established');
+  assert.equal(first.reason, 'below-threshold');
+  assert.equal(first.pending, 0, '基线前的历史新增不计入');
+  const state = JSON.parse(await readFile(path.join(store.memoryDir, 'deepmem.json'), 'utf8'));
+  assert.ok(state.consolidation.baselineAt);
+  assert.equal(state.consolidation.baselineReason, 'batch-cursor');
+  for (let index = 0; index < 14; index += 1) {
+    await store.add({ content: `新增记忆 ${index}`, summary: `新增 ${index}`, category: 'daily.habit' });
+  }
   const second = await deep.dueConsolidation();
   assert.equal(second.due, false);
   assert.equal(second.reason, 'below-threshold');
-  const state = JSON.parse(await readFile(path.join(store.memoryDir, 'deepmem.json'), 'utf8'));
-  assert.ok(state.consolidation.baselineAt);
+  assert.equal(second.pending, 14);
+  await store.add({ content: '新增记忆 14', summary: '新增 14', category: 'daily.habit' });
+  const third = await deep.dueConsolidation();
+  assert.equal(third.due, true);
+  assert.equal(third.pending, 15);
 });
 
 test('callLlm 区分空文本、供应商错误、超时与推理强度不支持', async (t) => {  const { dir } = await tempMemory(t);
@@ -231,23 +256,38 @@ test('白名单渠道配置生效并标注来源；非法渠道被拒绝并暂�
   assert.equal(state.body.memoryRoute?.provider, null);
 });
 
-test('无可用路由时整合跳过并记 NO_ROUTE；路由恢复后不再被旧退避挡住', async (t) => {
+test('无可用路由时实际请求计 0；批次保留并在退避时间后自动恢复', async (t) => {
   const { store, memoir } = await tempMemory(t);
   let route = null;
+  let calls = 0;
+  let current = Date.parse('2026-12-18T12:00:00+08:00');
   const curator = {
     routeProvider: () => route,
-    route: null,
-    async callLlm() { return { skipped: true, reason: 'no-route' }; },
+    async callLlm() {
+      calls += 1;
+      if (!route) return { skipped: true, reason: 'no-route' };
+      return { text: JSON.stringify({ noChanges: true }), finishKind: 'completed', requests: 1 };
+    },
   };
-  const deep = new DeepMemoryService({ store, memoir, curator, config: {} });
+  const deep = new DeepMemoryService({ store, memoir, curator, config: { deepConsolidationBatchSize: 1, deepConsolidationRunsPerDay: 100 }, now: () => new Date(current) });
   await deep.init();
-  await store.add({ content: '用户喜欢浅木色和黄铜小件', summary: '喜欢慢旧书', category: 'identity.preference' });
-  const result = await deep.runConsolidation('test');
-  assert.equal(result.skipped, true);
-  assert.equal(result.reason, 'no-route');
-  const blocked = await deep.dueConsolidation();
-  assert.equal(blocked.reason, 'failure-backoff');
+  await store.add({ content: '用户喜欢慢的钢琴曲', summary: '喜欢慢钢琴', category: 'identity.preference' });
+  const result = await deep.runConsolidation('batch');
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'NO_ROUTE');
+  assert.equal(result.requests, 0, '路由跳过不是实际模型请求');
+  let state = JSON.parse(await readFile(path.join(store.memoryDir, 'deepmem.json'), 'utf8'));
+  assert.equal(state.consolidation.batches[0].autoRequests, 0);
+  assert.equal(state.consolidation.batches[0].deferred, false);
+  assert.ok(state.consolidation.batches[0].nextRetryAt);
+  assert.notEqual((await deep.dueConsolidation()).reason, 'failure-backoff', '不再有全局退避');
+  current += 6 * 60_000;
   route = DEFAULT_MODEL;
-  const resumed = await deep.dueConsolidation();
-  assert.notEqual(resumed.reason, 'failure-backoff', '路由恢复后应立即允许重试');
+  const due = await deep.dueConsolidation();
+  assert.equal(due.due, true);
+  const resumed = await deep.runConsolidation('batch');
+  assert.equal(resumed.ok, true);
+  assert.equal(calls, 2);
+  state = JSON.parse(await readFile(path.join(store.memoryDir, 'deepmem.json'), 'utf8'));
+  assert.equal(state.consolidation.batches.length, 0);
 });

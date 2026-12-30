@@ -114,6 +114,7 @@ test('接口注册了完整路由集合', async (t) => {
   assert.deepEqual([...routes.keys()].sort(), [
     '/api/dsh-memory-feiyu/archive',
     '/api/dsh-memory-feiyu/core',
+    '/api/dsh-memory-feiyu/diary',
     '/api/dsh-memory-feiyu/dream',
     '/api/dsh-memory-feiyu/forget',
     '/api/dsh-memory-feiyu/history',

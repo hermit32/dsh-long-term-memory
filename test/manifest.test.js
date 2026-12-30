@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '..');
 test('插件清单声明 bundle patch 和入口', async () => {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'dsh-memory-feiyu');
-  assert.equal(pkg.version, '2.4.0');
+  assert.equal(pkg.version, '2.4.2');
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.exports['.'], './lib/index.js');
   assert.equal(pkg.exports['./client'], './lib/client.js');

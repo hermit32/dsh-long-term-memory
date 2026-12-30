@@ -1,8 +1,8 @@
 {
   "name": "dsh-memory-feiyu",
-  "version": "2.4.0",
+  "version": "2.4.2",
   "type": "module",
-  "description": "DeepSeek Harness 长期记忆插件：短期/长期记忆、浮动核心、冷库、共同回忆录、Curator、Dreaming、Deep、本地向量检索、设置页与维护工具。",
+  "description": "糸 · Ito Memory，为 DeepSeek Harness 中的长期情感陪伴保存日常记忆和共同经历。",
   "license": "MIT",
   "engines": {
     "node": ">=22"
@@ -37,7 +37,6 @@
     "ARCHITECTURE.md",
     "INSTALL.md",
     "INSTALL_FOR_DSH.md",
-    "DISASTER_RECOVERY.md",
     "CHANGELOG.md",
     "SECURITY.md",
     "THIRD_PARTY_NOTICES.md",

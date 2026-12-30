@@ -1,9 +1,9 @@
-# 安装与复现
+# 安装
 
-本包按生产环境 2.4.0-2c4.0 的完整功能制作。默认安装**不裁剪功能、不跳过向量运行环境**：
+默认安装包含以下组件
 
 - 插件源码与 Node 依赖（`pnpm install --frozen-lockfile`）；
-- 当前生产生效的完整配置（`curate`、Dreaming、Deep、检索、向量等按生产配置启用；实验性 `assistedEnabled` 保持关闭）；
+- 记忆整理、Dreaming、Deep 和本地向量检索，实验性辅助筛选默认关闭。
 - Python 3.12.8 embeddable、embedding worker、固定版本且带 SHA-256 的 Python 依赖；
 - BGE-M3 ONNX INT8 模型（下载 + 完整性校验，或指定已有模型目录离线安装）。
 
@@ -182,7 +182,6 @@ node .\install\verify-embedding.mjs
 
 安装器**不会迁移、合并、清空或删除任何已有记忆**；改变工作区但未显式给出新 `-MemoryDir` 时会停止。覆盖确认使用专用参数 `-ConfirmOverwrite`，展示完整差异后一次性确认。
 
-更新前仍建议自行备份 `memoryDir`；本包不执行生产备份或历史迁移。
 
 ## 8. 常见问题
 
@@ -221,8 +220,8 @@ pnpm --dir "$env:USERPROFILE\.dsh\profiles\desktop" install --no-frozen-lockfile
 node .\install\verify-embedding.mjs
 ```
 
-`scripts/` 下的历史重建、迁移、回填、评估、部署脚本均为手动工具，安装器不会调用。它们的使用风险和参数见各自文件头与 `DISASTER_RECOVERY.md`。
+`scripts/` 下的历史重建、迁移、回填、评估、部署脚本均为手动工具，安装器不会调用。它们的使用风险和参数见各自文件头。
 
 ### 安装期间的保护范围
 
-遇到 YAML 别名或合并键时，安装器会停止，避免重复注册插件。请在副本中展开后再安装。安装期间请关闭会改写 profile 的程序，不要同时运行多个安装器。系统只接受已登记的配置状态，并检查 pnpm 生成的锁文件中本插件的链接声明。无法确认时保留备份，停止自动恢复。详见 [验证边界](STATUS.md)。
+遇到 YAML 别名或合并键时，安装器会停止，避免重复注册插件。请在副本中展开后再安装。安装期间请关闭会改写 profile 的程序，不要同时运行多个安装器。系统只接受已登记的配置状态，并检查 pnpm 生成的锁文件中本插件的链接声明。无法确认时保留备份，停止自动恢复。

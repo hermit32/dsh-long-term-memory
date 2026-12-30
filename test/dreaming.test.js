@@ -361,12 +361,12 @@ test('修复后仍然非法时整次失败，不写核心', async (t) => {
   assert.equal(core.items.length, 0);
 });
 
-test('仅有长期提名时核心不动、但会触发长期提炼', async (t) => {
+test('仅有长期提名时核心不动；2.4.2 起提名入队等待下次长期综合，不再立即提炼', async (t) => {
   const seeds = [
     ['用户喜欢在周末整理旧书目录，先看工具清单。', '整理偏好'],
     ['用户不喜欢别人代翻珍贵书页，重要步骤要先问。', '相处方式'],
   ];
-  const { store, core, dreaming } = await setup(t, {
+  const { store, core, dreaming, calls } = await setup(t, {
     core: [],
     promotions: [{ id: 'mem-00000001', why: '重要经历' }],
     needsConfirmation: [],
@@ -380,9 +380,19 @@ test('仅有长期提名时核心不动、但会触发长期提炼', async (t) =
   assert.equal(result.ops.add + result.ops.update + result.ops.remove, 0);
   assert.equal(result.promotions, 1);
   assert.equal(await readFile(path.join(store.memoryDir, 'floating_core.md'), 'utf8'), beforeCore);
-  assert.equal(result.longTerm?.reason ?? null, 'test-long-term');
-  assert.equal(await store.readSummary(), beforeSummary === '' ? beforeSummary : beforeSummary);
+  assert.equal(await store.readSummary(), beforeSummary);
+  // 2.4.2：不直接调用长期综合；提名持久化到 dreaming.json，供下次综合消费
+  assert.equal(calls.filter((call) => call.longTerm).length, 0, 'Dreaming 不再立即触发长期综合');
+  assert.deepEqual(dreaming.listNominations().map((item) => item.id), ['mem-00000001']);
+  assert.equal(dreaming.listNominations()[0].why, '重要经历');
   const state = JSON.parse(await readFile(path.join(store.memoryDir, 'dreaming.json'), 'utf8'));
+  assert.equal(state.nominations.length, 1);
   assert.equal(state.recentRuns.at(-1).status, 'ok');
   assert.ok(state.lastRun.snapshotDir, '仅提名也要留快照，便于回滚长期变更');
+  // 重复提名去重；确认后移除
+  await dreaming.runOnce('promotions-again', { force: true });
+  assert.equal(dreaming.listNominations().length, 1, '同一来源重复提名应去重');
+  await dreaming.acknowledgeNominations(['mem-00000001']);
+  assert.equal(dreaming.listNominations().length, 0);
+  assert.equal(JSON.parse(await readFile(path.join(store.memoryDir, 'dreaming.json'), 'utf8')).nominations.length, 0, '确认后应落盘');
 });

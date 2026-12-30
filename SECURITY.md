@@ -44,4 +44,4 @@ node tests/check-package.mjs
 node --test
 ```
 
-`tests/privacy-scan.mjs` 不包含真实私人词表；它扫描常见的本机路径、凭据模式、私人数据文件与不允许进入发布包的产物。定向脱敏检查在隔离实验室完成，结果见 `REPORTS/PRIVACY_SCAN.md`。
+`tests/privacy-scan.mjs` 不包含真实私人词表；它扫描常见的本机路径、凭据模式、私人数据文件与不允许进入发布包的产物。

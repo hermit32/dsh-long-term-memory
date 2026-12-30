@@ -1,6 +1,5 @@
-# dsh-memory-feiyu profile patch template — v2.4.0
+# dsh-memory-feiyu profile patch template — v2.4.2
 # 由 install/install.ps1 替换三个路径占位符后写入 profile 的 cordis.patch.yml。
-# 其余 155 项配置与生产环境 2.4.0-2c4.0 的实际生效值一致。
 - id: dsh-memory-feiyu
   name: dsh-memory-feiyu
   config:
@@ -106,6 +105,9 @@
     deepConsolidationIntervalHours: 72
     deepConsolidationMinEntries: 12
     deepConsolidationRunsPerDay: 2
+    deepConsolidationBatchSize: 15
+    deepConsolidationCandidateMax: 20
+    deepConsolidationInputMaxBytes: 24000
     deepTransientTtlHours: 720
     deepMemoirEnabled: true
     deepMemoirMinSignals: 2
